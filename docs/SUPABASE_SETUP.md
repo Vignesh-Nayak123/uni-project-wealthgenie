@@ -140,3 +140,23 @@ Follow the steps above, then run the app and check:
    completed concept slug in `completed_concept_ids`.
 6. Refresh the browser; the session and data should be restored.
 7. Sign in as a second user; the first user's data must not be visible.
+
+## 6. Keep the free-tier project awake
+
+Supabase pauses free-tier projects after about 7 days without database
+activity. While paused, the project's hostname stops resolving and the deployed
+app shows "Failed to fetch" (`net::ERR_NAME_NOT_RESOLVED` in the console). Fix
+it by clicking **Resume project** in the dashboard; the URL and keys stay the
+same, so no redeploy is needed.
+
+`.github/workflows/keep-supabase-awake.yml` prevents this by reading one row
+from `public.profiles` every 3 days. Add these repository secrets under
+**Settings → Secrets and variables → Actions**:
+
+- `SUPABASE_URL`: the same value as `VITE_SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`: the same value as `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Then run it once from the **Actions** tab (**Keep Supabase awake → Run
+workflow**) to check it passes. GitHub turns off scheduled workflows in a
+repository with no activity for 60 days; if that happens, re-enable it from the
+same tab.
