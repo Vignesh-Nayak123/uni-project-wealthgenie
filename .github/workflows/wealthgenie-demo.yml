@@ -19,14 +19,13 @@ jobs:
     permissions:
       contents: read
       pages: read
-    env:
-      PREVIEW_DIR: ${{ runner.temp }}/wealthgenie-preview
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Verify exact disconnected preview
         run: |
+          PREVIEW_DIR="$RUNNER_TEMP/wealthgenie-preview"
           echo 'fd5ac5012e5b859fa870ffd5c97eb486bbd2bec78d3993420116ff4c3060c570  preview/index.html' | sha256sum -c -
           mkdir -p "$PREVIEW_DIR"
           cp preview/index.html "$PREVIEW_DIR/index.html"
@@ -34,7 +33,7 @@ jobs:
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: ${{ env.PREVIEW_DIR }}
+          path: ${{ runner.temp }}/wealthgenie-preview
           retention-days: 1
   deploy:
     if: github.repository == 'yashaskn8/uni-project-wealthgenie' && github.ref == 'refs/heads/ui-redesign'
