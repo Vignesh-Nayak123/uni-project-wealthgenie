@@ -1,0 +1,123 @@
+/* WealthGenie desktop shell material vocabulary.
+   Chrome controls, navigation selection and focus, and optical decorative
+   recipes share one authored palette. No financial data or status palette is
+   defined here. The desktop-only consumers own all geometry and preferences.
+   Keep app-wide roles in index.css; these are local material refinements. */
+:root {
+  /* Solid graphite, text and selected state. */
+  --wg-shell-base: #111316;
+  --wg-shell-dark-lift: #1B1E21;
+  --wg-shell-hover-surface: #222528;
+  --wg-shell-metal-solid: #262B2D;
+  --wg-shell-avatar-solid: #2F3337;
+  --wg-shell-ink: #F0F2F3;
+  --wg-shell-muted: #BAC2C7;
+  --wg-shell-section-ink: #B1BEC2;
+  --wg-shell-accent: #AAD9C7;
+  --wg-shell-selected-fill: #263330;
+  --wg-shell-selected-highlight: #293D37;
+  --wg-shell-selected-mid: #202927;
+  --wg-shell-selected-low: #181D1E;
+  --wg-shell-selected-icon: #34423F;
+  --wg-shell-selection-rim: #76968B;
+  --wg-shell-selection-crest: #BCE4D3;
+  --wg-shell-divider: #353A3E;
+  --wg-shell-metal-rim: #777E82;
+  --wg-shell-metal-crest: #A1A9AC;
+  --wg-shell-metal-highlight: #383E42;
+  /* Material edges and authentic control accents. */
+  --wg-shell-header-edge-base: #51595D;
+  --wg-shell-header-light-base: #899397;
+  --wg-shell-header-edge: #6A7274;
+  --wg-shell-header-light: #9AA6A9;
+  --wg-shell-rail-edge-base: #4C5357;
+  --wg-shell-rail-edge: #62696D;
+  --wg-shell-rail-light: #8B9598;
+  --wg-shell-context-divider: #71797E;
+  --wg-shell-input-edge: #939DA0;
+  --wg-shell-input-hover-edge: #A5AFB1;
+  --wg-shell-input-recess: #0C0E11;
+  --wg-shell-account-edge: #879295;
+  --wg-shell-account-hover-edge: #A0ABAD;
+  --wg-shell-photo-edge: #61686D;
+  --wg-shell-menu-edge: #53585C;
+  --wg-shell-menu-solid: #15191B;
+  --wg-shell-rail-inner-edge: rgb(143 154 160 / .13);
+  --wg-shell-rail-inner-light-base: rgb(184 194 198 / .24);
+  --wg-shell-rail-inner-crest: rgb(222 233 235 / .35);
+  --wg-shell-rail-inner-side: rgb(168 183 185 / .18);
+  --wg-shell-rail-inner-light: rgb(124 139 143 / .15);
+  --wg-shell-nav-optic-glint: rgb(188 228 219/.125);
+  --wg-shell-account-optic-glint: rgb(206 226 224/.12);
+  --wg-shell-account-selected-glint: rgb(187 225 214/.11);
+  --wg-shell-avatar-arc: rgb(225 237 239/.45);
+  --wg-shell-smoke-tint-base: rgb(17 19 22 / .82);
+  --wg-shell-smoke-tint: rgb(13 16 18 / .86);
+  --wg-shell-avatar-crown: #475052;
+  --wg-shell-rail-smoke: rgb(12 15 17 / .90);
+  --wg-shell-glass-tint: linear-gradient(180deg, rgb(230 238 240 / .075) 0%, transparent 28%, rgb(0 0 0 / .10) 100%);
+  --wg-shell-brand-chamfer: linear-gradient(135deg, rgb(250 253 253 / .70), rgb(198 216 221 / .08) 73%, transparent);
+  /* Compound paint/depth recipes, shared where the material role is the same. */
+  --wg-shell-rail-face-base: radial-gradient(ellipse 176px 176px at 30px 16px, #292d30 0%, var(--wg-shell-dark-lift) 36%, transparent 100%),
+      linear-gradient(180deg, rgb(31 34 37 / .16), transparent 61%, rgb(4 6 8 / .28));
+  --wg-shell-rail-shadow-base: inset 0 0 0 1px rgb(194 203 208 / .16),
+      8px 0 24px -19px rgb(0 0 0 / .8);
+  --wg-shell-brand-divider-depth: inset 0 -1px 0 rgb(197 204 207 / .045);
+  --wg-shell-brand-face-base: radial-gradient(ellipse at 20% 0%, var(--wg-shell-metal-highlight) 0%, transparent 66%),
+      linear-gradient(144deg,#292f32,var(--wg-shell-dark-lift) 64%,var(--wg-shell-base));
+  --wg-shell-brand-shadow-base: inset 0 1px 0 rgb(229 234 235 / .24),
+      inset -1px -1px 1px rgb(3 5 7 / .55),
+      0 5px 13px -7px rgb(0 0 0 / .8);
+  --wg-shell-brand-pinlight: linear-gradient(90deg, transparent, #e1e7e9, transparent);
+  --wg-shell-section-rule: linear-gradient(90deg, #373e41 0%, rgb(55 62 65 / .2) 100%);
+  --wg-shell-selection-face: radial-gradient(ellipse at 3% 0%, var(--wg-shell-selected-highlight) 0%, transparent 62%),
+      linear-gradient(108deg,var(--wg-shell-selected-fill),var(--wg-shell-selected-mid) 48%,var(--wg-shell-selected-low));
+  --wg-shell-selection-depth: inset 0 0 0 1px rgb(118 150 139 / .45),
+      inset 0 1px 0 rgb(201 225 215 / .26),
+      inset 0 -1px 1px rgb(6 8 10 / .72),
+      0 7px 15px -9px rgb(0 0 0 / .82);
+  --wg-shell-selection-spine: linear-gradient(180deg,var(--wg-shell-selection-crest) 0%,var(--wg-shell-accent) 55%,var(--wg-shell-selection-rim) 100%);
+  --wg-shell-selection-spine-shadow: 0 0 0 1px rgb(168 211 194 / .14);
+  --wg-shell-selection-icon-depth: 0 0 0 3px var(--wg-shell-selected-icon), inset 0 1px 0 rgb(209 227 221 / .16);
+  --wg-shell-trust-face: linear-gradient(180deg,rgb(20 23 26 / .45), rgb(8 10 12 / .08));
+  --wg-shell-inactive-hover-depth: inset 0 0 0 1px rgb(151 165 163 / .2);
+  --wg-shell-selection-solid-outline: inset 0 0 0 1px var(--wg-shell-metal-rim);
+  --wg-shell-selection-solid-icon-depth: 0 0 0 3px var(--wg-shell-selected-icon);
+  --wg-shell-rail-face:
+      radial-gradient(ellipse 240px 144px at 8px -18px, #424A4D 0%, #252A2D 44%, transparent 100%),
+      linear-gradient(90deg, rgb(223 230 231 / .10), transparent 4px, rgb(0 0 0 / .20) 9px, transparent 18px, transparent calc(100% - 3px), rgb(0 0 0 / .23)),
+      linear-gradient(180deg, rgb(37 41 43 / .22), transparent 25%, transparent 61%, rgb(0 0 0 / .32));
+  --wg-shell-rail-shadow: inset 0 1px 0 rgb(232 239 241 / .41), inset 1px 0 0 rgb(204 215 219 / .17), inset -1px -1px 0 rgb(0 0 0 / .64), 8px 15px 32px -23px rgb(0 0 0 / .92), 0 30px 50px -34px rgb(0 0 0 / .86);
+  --wg-shell-brand-face:
+      repeating-linear-gradient(108deg, rgb(231 237 237 / .105) 0px 1px, transparent 1px 2px, rgb(0 0 0 / .12) 2px 3px, transparent 3px 4px),
+      linear-gradient(142deg, rgb(220 228 231 / .24) 0%, rgb(194 205 208 / .08) 17%, transparent 42%, rgb(0 0 0 / .28) 82%, rgb(144 163 168 / .09) 100%),
+      linear-gradient(138deg, #40494C 0%, #292E30 40%, var(--wg-shell-dark-lift) 70%, var(--wg-shell-base));
+  --wg-shell-brand-shadow: inset 0 1px 0 rgb(239 244 245 / .48), inset 1px 0 0 rgb(212 225 227 / .23), inset -2px -2px 2px rgb(0 0 0 / .58), 0 6px 12px -7px rgb(0 0 0 / .93);
+  --wg-shell-nav-press-depth: inset 0 2px 3px rgb(0 0 0/.42), inset 0 0 0 1px rgb(189 220 207/.33);
+  --wg-shell-header-face-base: radial-gradient(ellipse 280px 100px at 16px 0px, rgb(145 155 161 / .15), transparent 95%),
+      linear-gradient(180deg, rgb(209 217 221 / .07) 0%, transparent 44%, rgb(5 16 23 / .08) 100%);
+  --wg-shell-header-shadow-base: inset 0 1px 0 rgb(229 234 236 / .18),
+      inset 0 -1px 0 rgb(3 5 7 / .32),
+      0 14px 32px -20px rgb(0 0 0 / .7);
+  --wg-shell-header-rim-base: linear-gradient(90deg, transparent, rgb(232 237 239 / .62) 20%, rgb(167 179 185 / .26) 55%, transparent 100%);
+  --wg-shell-search-well-depth: 0 1px 0 rgb(176 188 193 / .1);
+  --wg-shell-search-depth-base: inset 0 2px 6px rgb(3 5 7 / .56), inset 0 1px 0 rgb(190 201 205 / .055);
+  --wg-shell-search-focus-base: 0 0 0 1px var(--wg-shell-accent), 0 5px 14px -10px rgb(170 217 199 / .42);
+  --wg-shell-account-face: linear-gradient(140deg,var(--wg-shell-metal-solid) 0%,var(--wg-shell-dark-lift) 48%,var(--wg-shell-base));
+  --wg-shell-account-depth: inset 0 1px 0 rgb(205 214 218 / .12), 0 4px 12px -8px rgb(0 0 0 / .65);
+  --wg-shell-avatar-face-base: linear-gradient(142deg,var(--wg-shell-metal-highlight),var(--wg-shell-hover-surface) 68%,var(--wg-shell-base));
+  --wg-shell-avatar-shadow-base: inset 0 1px 0 rgb(220 228 231 / .18), 0 3px 8px -4px rgb(0 0 0 / .72);
+  --wg-shell-account-expanded-depth: inset 0 1px 0 rgb(198 223 211 / .2);
+  --wg-shell-menu-shadow-base: inset 0 1px 0 rgb(197 204 207 / .09), 0 15px 34px -15px rgb(0 0 0 / .76);
+  --wg-shell-account-hover-depth: inset 0 1px 0 rgb(219 228 229 / .2), 0 6px 15px -9px rgb(0 0 0 / .72);
+  --wg-shell-header-face:
+      radial-gradient(ellipse 360px 64px at 20px -12px, rgb(224 235 238 / .23), transparent 94%),
+      linear-gradient(180deg, rgb(232 239 241 / .16) 0%, rgb(226 235 237 / .045) 12%, transparent 44%, rgb(0 0 0 / .27) 100%);
+  --wg-shell-header-shadow: inset 0 1px 0 rgb(235 242 244 / .47), inset 0 -1px 0 rgb(5 8 9 / .64), inset 1px 0 0 rgb(210 224 227 / .10), 0 13px 22px -16px rgb(0 0 0 / .89), 0 27px 42px -32px rgb(0 0 0 / .86);
+  --wg-shell-header-rim: linear-gradient(90deg, #E5EDEF 0%, #CAD7DB 18%, #849297 62%, #546164 100%);
+  --wg-shell-search-depth: inset 0 4px 9px rgb(0 0 0 / .74), inset 0 1px 0 rgb(182 198 201 / .11), inset 0 -1px 0 rgb(178 194 196 / .07), 0 1px 0 rgb(219 231 233 / .14);
+  --wg-shell-search-focus: 0 0 0 1px var(--wg-shell-accent), 0 4px 12px -9px rgb(170 217 199/.42);
+  --wg-shell-avatar-depth: inset 0 1px 0 rgb(229 236 236/.24), inset -1px -1px 1px rgb(1 4 6/.35), 0 4px 10px -6px rgb(0 0 0/.76);
+  --wg-shell-account-press-depth: inset 0 2px 4px rgb(2 4 5/.55), inset 0 0 0 1px rgb(190 220 214/.27);
+  --wg-shell-menu-shadow: inset 0 1px 0 rgb(218 230 231/.20), inset 0 -1px 0 rgb(7 9 10/.45), 0 20px 37px -20px rgb(0 0 0/.84);
+}

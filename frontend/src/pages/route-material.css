@@ -1,0 +1,279 @@
+/* OMEGA V route material token contract.
+   Names follow actual material roles; all OMEGA IV colour channel and alpha
+   values are retained. Shared rule colour follows the workspace theme. */
+:root {
+  --wg-route-face-base: #16191b;
+  --wg-route-face-edge: #51595d;
+  --wg-route-face-reflection: rgb(231 237 239 / .14);
+  --wg-route-inner-depth: rgb(0 0 0 / .38);
+  --wg-route-face-elevation: rgb(0 0 0 / .82);
+  --wg-route-tool-base: #171a1d;
+  --wg-route-secondary-face: #15181a;
+  --wg-route-tool-border: #454e51;
+  --wg-route-material-edge-reflection: rgb(218 227 230 / .09);
+  --wg-route-tool-elevation: rgb(0 0 0 / .76);
+  --wg-route-change-field-rim: #718983;
+  --wg-route-selected-edge: #9adbd1;
+  --wg-route-focus-edge-reflection: rgb(154 219 209 / .22);
+  --wg-route-field-depth: rgb(0 0 0 / .22);
+  --wg-route-ledger-rim: #778387;
+  --wg-route-ledger-row: #333b3d;
+  --wg-route-ledger-selected: #202b29;
+  --wg-route-chart-bezel: #4d595c;
+  --wg-route-chart-well: #111416;
+  --wg-route-chart-cursor: #829197;
+  --wg-route-tooltip-opaque: #171c1e;
+  --wg-route-tooltip-rim: #68787c;
+  --wg-route-tooltip-reflection: rgb(224 238 239 / .13);
+  --wg-route-overlay-elevation: rgb(0 0 0 / .85);
+  --wg-route-tooltip-translucent: rgb(23 28 30 / .94);
+  --wg-route-legend-edge: #343d40;
+  --wg-route-table-rule: #353e40;
+  --wg-route-lesson-reflection: rgb(216 236 229 / .16);
+  --wg-route-lesson-elevation: rgb(0 0 0 / .8);
+  --wg-route-selector-sheen: rgb(222 239 235 / .13);
+  --wg-route-selector-reflection: rgb(219 237 233 / .26);
+  --wg-route-selector-elevation: rgb(0 0 0 / .86);
+  --wg-route-table-hover: #1c2325;
+  --wg-route-control-hover-reflection: rgb(221 236 232 / .18);
+  --wg-route-control-hover-depth: rgb(0 0 0 / .84);
+  --wg-route-pressed-depth: rgb(0 0 0 / .42);
+  --wg-route-ledger-seam: #343b3f;
+  --wg-route-worksheet-input-depth: rgba(0,0,0,.35);
+  --wg-route-metric-badge-inner-rim: rgba(154,219,209,.13);
+  --wg-route-metric-badge-top-light: rgba(181,232,228,.12);
+  --wg-route-scenario-icon-inner-rim: rgba(154,219,209,.18);
+  --wg-route-scenario-icon-top-light: rgba(181,232,228,.18);
+  --wg-route-worksheet-rim: rgba(174,225,221,.07);
+  --wg-route-worksheet-elevation: rgba(0,0,0,.7);
+  --wg-route-scenario-change-reflection: rgba(182,231,225,.21);
+  --wg-route-selected-tab-top-light: rgba(170,225,221,.24);
+  --wg-route-selected-tab-inset-edge: rgba(154,219,209,.11);
+  --wg-route-selected-tab-icon-light: rgba(170,225,221,.18);
+  --wg-route-planner-top-light: rgba(170,225,221,.13);
+  --wg-route-actual-readout-recess: rgba(0,0,0,.33);
+  --wg-route-range-hover-light: rgba(154,219,209,.25);
+  --wg-route-preset-selected-rim: rgba(174,225,221,.22);
+  --wg-route-preset-hover-rim: rgba(174,225,221,.15);
+  --wg-route-portion-bar-recess: rgba(0,0,0,.65);
+  --wg-route-portion-bar-reflection: rgba(236,254,252,.32);
+}
+
+/* OMEGA IV, desktop route craftsmanship. Solid, legible instrument faces;
+   one controlled optical highlight on an actual result, subordinate form
+   wells and ruled ledgers. Nothing here depicts or generates financial data. */
+@media (min-width: 1280px) {
+  .wg-route-jewel[class]:is(.wg-focal,.wg-statement-face) {
+    background-color: var(--wg-route-face-base);
+    background-image: var(--wg-desktop-focal-face);
+    border-color: var(--wg-desktop-focal-edge);
+    border-top-color: var(--wg-desktop-focal-rim);
+    box-shadow: inset 0 1px 0 var(--wg-route-face-reflection), inset 0 -1px 0 var(--wg-route-inner-depth),
+      0 21px 36px -27px var(--wg-route-face-elevation);
+  }
+  /* StatementMaterial owns exactly one hairline on these statements;
+     do not paint the generic focal hairline through it a second time. */
+  .wg-statement-face.wg-route-jewel[class] { border-width: 1px; border-style: solid; }
+  .wg-statement-jewel.wg-route-jewel::before { display: none; }
+  /* Cash left is the one authoritative result in the practice summary.
+     Its neighbouring exact values are the quieter comparison ledger, not
+     auxiliary focal cards. No new data, market trend or virtual asset. */
+  .wg-practice-summary.wg-route-jewel[class] {
+    grid-template-columns: minmax(0,1.55fr) repeat(3,minmax(0,1fr));
+    align-items: center;
+    background: transparent;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .wg-practice-summary.wg-route-jewel::before { display: none; }
+  .wg-practice-summary .wg-practice-primary {
+    position: relative;
+    border: 1px solid var(--wg-desktop-focal-edge);
+    border-top-color: var(--wg-desktop-focal-rim);
+    border-radius: .85rem;
+    padding: 1.1rem;
+    background-color: var(--wg-route-face-base);
+    background-image: var(--wg-desktop-focal-face);
+    box-shadow: inset 0 1px 0 var(--wg-route-face-reflection), 0 21px 36px -27px var(--wg-route-face-elevation);
+  }
+  .wg-practice-summary .wg-practice-primary::before {
+    content: ''; position: absolute; top: 0; inset-inline: 6%; height: 1px;
+    pointer-events: none; background: var(--wg-desktop-focal-glint);
+  }
+  /* Learning and identity are records, not investment projections. Their
+     material hierarchy is deliberately matte and their typography leads. */
+  .wg-learning-record.wg-route-jewel[class], .wg-account-record.wg-route-jewel[class] {
+    background-color: var(--wg-route-secondary-face);
+    background-image: none;
+    border-color: var(--wg-route-face-edge);
+    border-top-color: var(--wg-route-ledger-rim);
+    box-shadow: none;
+  }
+  .wg-learning-record.wg-route-jewel::before, .wg-account-record.wg-route-jewel::before { display: none; }
+  /* Stable exact values, not a number ticker. Capped by available column width,
+     permitted to wrap long real amounts instead of clipping or overflowing. */
+  .wg-route-jewel .wg-route-display {
+    font-size: clamp(2.55rem, 3.75vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -.045em;
+    line-height: 1.08;
+    font-variant-numeric: tabular-nums lining-nums;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .wg-statement-face.wg-route-jewel .wg-route-display {
+    font-size: clamp(3.35rem, 4.65vw, 4.5rem);
+    line-height: 1.01;
+  }
+  .wg-route-jewel .wg-route-display:is(dd,h2,p,div) { max-width: 100%; }
+  .wg-route-jewel .wg-result-value:not(.wg-route-display) {
+    font-size: clamp(2.25rem, 3vw, 3.25rem);
+    font-weight: 600;
+  }
+  /* The three-dimensional feel is confined to real instrument panels. The
+     field surface and its essential boundary remain opaque and independent. */
+  .wg-route-toolwell[class] {
+    background-color: var(--wg-route-tool-base);
+    background-image: none;
+    border-color: var(--wg-route-tool-border);
+    box-shadow: inset 0 1px 0 var(--wg-route-material-edge-reflection), 0 15px 30px -25px var(--wg-route-tool-elevation);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .wg-route-toolwell.wg-route-change {
+    border-top-color: var(--wg-route-change-field-rim);
+  }
+  .wg-route-toolwell:focus-within {
+    border-top-color: var(--wg-route-selected-edge);
+    box-shadow: inset 0 1px 0 var(--wg-route-focus-edge-reflection), 0 15px 30px -25px var(--wg-route-tool-elevation);
+  }
+  .wg-route-toolwell :is(input:not([type="checkbox"]):not([type="range"]),textarea,select):not([type="file"]):not(:focus) {
+    box-shadow: inset 0 2px 4px var(--wg-route-field-depth);
+  }
+  /* Flat tabular rows rather than another stack of rounded mini-cards. */
+  .wg-route-ledger[class] {
+    border-radius: 0;
+    border-inline: 0;
+    border-top-color: var(--wg-route-ledger-rim);
+    border-bottom-color: var(--wg-route-ledger-seam);
+    background: transparent;
+  }
+  .wg-return-ledger[class] { margin-block-start: .35rem; }
+  .wg-return-ledger[class] > .wg-return-row {
+    display: grid;
+    grid-template-columns: minmax(0,.72fr) minmax(0,1fr) minmax(0,1fr);
+    gap: .7rem;
+    align-items: center;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+    border-bottom: 1px solid var(--wg-route-ledger-row);
+    padding: .58rem .65rem;
+    background: transparent;
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .wg-return-ledger[class] > .wg-return-row > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .wg-return-row > span:not(:first-child) { text-align: right; }
+  .wg-return-ledger[class] > .wg-return-row[data-selected="true"] {
+    background-color: var(--wg-route-ledger-selected);
+    box-shadow: inset 2px 0 var(--wg-route-selected-edge);
+  }
+  /* A real chart is inset into a quiet instrument bezel, with its actual
+     grid, axes and observations unchanged. Native tooltip follows real data. */
+  .wg-route-chart[class] {
+    border-color: var(--wg-route-chart-bezel);
+    background-color: var(--wg-route-chart-well);
+    box-shadow: inset 0 2px 7px var(--wg-route-inner-depth), inset 0 1px 0 var(--wg-route-material-edge-reflection);
+  }
+  .wg-route-chart .recharts-cartesian-grid line { stroke: var(--wg-rule); }
+  .wg-route-chart .recharts-cartesian-axis line { stroke: var(--wg-rule); }
+  .wg-route-chart :is(#triGradient,#simValGradient) stop:first-child { stop-opacity: .20; }
+  .wg-route-chart :is(#triGradient,#simValGradient) stop:last-child { stop-opacity: .015; }
+  .wg-route-chart .recharts-tooltip-cursor { stroke: var(--wg-route-chart-cursor); stroke-dasharray: 3 3; }
+  .wg-chart-tooltip[class] {
+    background: var(--wg-route-tooltip-opaque);
+    border-color: var(--wg-route-tooltip-rim);
+    box-shadow: inset 0 1px 0 var(--wg-route-tooltip-reflection), 0 10px 30px -12px var(--wg-route-overlay-elevation);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+    .wg-chart-tooltip[class] {
+      background: var(--wg-route-tooltip-translucent);
+      backdrop-filter: blur(8px) saturate(.85);
+      -webkit-backdrop-filter: blur(8px) saturate(.85);
+    }
+  }
+  .wg-chart-legend[class] {
+    padding: .45rem .7rem;
+    border: 1px solid var(--wg-route-legend-edge);
+    border-radius: .4rem;
+    background: var(--wg-route-chart-well);
+    font-size: .8125rem;
+    line-height: 1.45;
+  }
+  .wg-data-row { border-color: var(--wg-route-table-rule); }
+  .wg-goal-fold[class] {
+    border-radius: 0;
+    border-inline: 0;
+    border-block-start: 1px solid var(--wg-route-table-rule);
+    border-block-end: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .wg-goal-fold[class]:last-child { border-block-end: 1px solid var(--wg-route-table-rule); }
+  .wg-lesson-node[data-state="available"] {
+    box-shadow: inset 0 1px 0 var(--wg-route-lesson-reflection), 0 10px 19px -18px var(--wg-route-lesson-elevation);
+  }
+  /* Every motion trigger belongs to an existing control or a newly rendered
+     real data view; there are no loops, interpolated rupees or synthetic bars. */
+  .wg-route-selector, .wg-lesson-node, .wg-route-action {
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+  .wg-route-selector:is([aria-selected="true"],[aria-pressed="true"]) {
+    background-image: linear-gradient(180deg,var(--wg-route-selector-sheen),transparent 65%);
+    box-shadow: inset 0 1px 0 var(--wg-route-selector-reflection), inset 0 -2px var(--wg-route-selected-edge), 0 6px 12px -10px var(--wg-route-selector-elevation);
+  }
+  @media (hover:hover) and (pointer:fine) {
+    .wg-data-row:hover { background-color: var(--wg-route-table-hover); }
+    :is(.wg-route-selector,.wg-lesson-node,.wg-route-action):hover:not(:disabled) {
+      box-shadow: inset 0 1px 0 var(--wg-route-control-hover-reflection), 0 9px 18px -14px var(--wg-route-control-hover-depth);
+    }
+    :is(.wg-route-selector,.wg-lesson-node,.wg-route-action):active:not(:disabled) {
+      box-shadow: inset 0 2px 6px var(--wg-route-pressed-depth);
+    }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    @keyframes wg-route-data-reveal { from { opacity: .82; } to { opacity: 1; } }
+    .wg-route-data-reveal { animation: wg-route-data-reveal 180ms ease-out both; }
+    @media (hover:hover) and (pointer:fine) {
+      .wg-route-selector:active:not(:disabled),.wg-route-action:active:not(:disabled) { transform: translateY(1px); }
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    :is(.wg-route-selector,.wg-lesson-node,.wg-route-action,.wg-route-toolwell) { transition: none!important; transform:none!important; }
+    .wg-route-data-reveal { animation:none!important; opacity:1; }
+  }
+  @media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .wg-chart-tooltip[class] { background:var(--wg-route-tooltip-opaque); backdrop-filter:none; -webkit-backdrop-filter:none; }
+    .wg-route-jewel[class]:is(.wg-focal,.wg-statement-face),.wg-route-toolwell[class],.wg-route-selector:is([aria-selected="true"],[aria-pressed="true"]),.wg-practice-summary .wg-practice-primary { background-image:none; }
+    .wg-practice-summary .wg-practice-primary::before { display:none; }
+  }
+  @media (forced-colors:active) {
+    .wg-route-jewel[class]:is(.wg-focal,.wg-statement-face),
+    .wg-route-toolwell[class],.wg-route-chart[class],.wg-chart-legend[class],.wg-chart-tooltip[class],.wg-goal-fold[class],
+    .wg-practice-summary .wg-practice-primary {
+      background:Canvas; border-color:CanvasText; box-shadow:none;
+    }
+    .wg-route-ledger[class],.wg-return-ledger[class] > .wg-return-row,.wg-data-row {
+      border-color: CanvasText;
+    }
+    .wg-return-ledger[class] > .wg-return-row[data-selected="true"] { background:Canvas; border-inline-start:2px solid Highlight; box-shadow:none; }
+    :is(.wg-route-selector,.wg-lesson-node,.wg-route-action) { box-shadow:none!important; transform:none!important; }
+    .wg-route-data-reveal { animation:none!important; opacity:1; }
+  }
+}

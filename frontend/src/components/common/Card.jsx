@@ -1,8 +1,7 @@
 import React from 'react';
 
 /**
- * Reusable Card component adhering to clean, trustworthy fintech styling:
- * crisp white background, subtle border, restrained shadows.
+ * Reusable dark workspace surface; route sections control visual hierarchy.
  */
 export default function Card({
   children,
@@ -16,18 +15,18 @@ export default function Card({
   const paddingStyles = {
     none: '',
     sm: 'p-4',
-    default: 'p-5 sm:p-6',
-    lg: 'p-6 sm:p-8',
+    default: 'p-4 sm:p-5',
+    lg: 'p-5 sm:p-7',
   };
 
   const hoverStyle = hoverEffect
-    ? 'lift pop-group hover:border-slate-300 cursor-pointer'
+    ? 'pop-group cursor-pointer transition-colors hover:border-genie-600'
     : '';
 
   return (
     <Component
       onClick={onClick}
-      className={`bg-white rounded-xl border border-slate-200/90 shadow-subtle ${paddingStyles[padding]} ${hoverStyle} ${className}`}
+      className={`wg-panel ${paddingStyles[padding]} ${hoverStyle} ${className}`}
       {...rest}
     >
       {children}

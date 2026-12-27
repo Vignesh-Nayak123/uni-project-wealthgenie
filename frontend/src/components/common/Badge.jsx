@@ -21,7 +21,7 @@ export default function Badge({
   };
 
   const sizeStyles = {
-    xs: 'text-[11px] px-2 py-0.5 leading-none font-medium',
+    xs: 'text-xs px-2 py-1 leading-none font-medium',
     sm: 'text-xs px-2.5 py-1 font-medium',
     md: 'text-sm px-3 py-1.5 font-medium',
   };
@@ -31,7 +31,7 @@ export default function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border tracking-normal ${selectedVariant} ${selectedSize} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-control border tracking-normal ${selectedVariant} ${selectedSize} ${className}`}
     >
       {children}
     </span>

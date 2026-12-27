@@ -1,3 +1,5 @@
+import './route-material.css';
+import WorkspaceHeading from '../components/layout/WorkspaceHeading';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -45,11 +47,11 @@ function CurriculumSkeleton() {
     <Card className="p-6" aria-busy="true" aria-live="polite">
       <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin text-genie-600" />
-        Loading your lessons...
+        Loading your lessons…
       </div>
       <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
         {[0, 1, 2].map((item) => (
-          <div key={item} className="animate-pulse rounded-xl border border-slate-100 p-4">
+          <div key={item} className="wgp-busy animate-pulse xl:animate-none rounded-xl border border-slate-100 p-4" aria-hidden="true">
             <div className="h-8 w-8 rounded-lg bg-slate-100" />
             <div className="mt-3 h-3 w-1/2 rounded bg-slate-100" />
             <div className="mt-2 h-3 w-full rounded bg-slate-100" />
@@ -82,7 +84,7 @@ function ResetProgressModal({ isOpen, onClose, onReset }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-navy-800 hover:bg-slate-50"
+            className="rounded-lg border border-slate-200 bg-surface px-3.5 py-2 text-xs font-semibold text-navy-800 hover:bg-slate-50"
           >
             Keep my progress
           </button>
@@ -454,20 +456,31 @@ export default function LearnPage({ initialConceptId = null, onInitialConceptHan
   const missingLessonCount = Math.max(0, summary.total - curatedLessonCount);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-5">
+    <div className="wg-page wg-learning">
+      <div className="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:items-start">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-genie-700 mb-1">
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>Step-by-step money lessons</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-950">
-            Learn
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Short lessons in plain language, from everyday money basics to investing and staying
-            safe from fraud. Finish a lesson and its quiz to unlock the next ones.
-          </p>
+          <WorkspaceHeading section="Start here / Lessons" title="Learn">
+            Read a lesson, try its quiz, then follow the next branch of your roadmap.
+          </WorkspaceHeading>
+
+          {!curriculumLoading && curriculumError && (
+            <Card className="mt-3 border-amber-200 bg-amber-50/60 p-4 text-left">
+              <AlertTriangle className="h-6 w-6 text-amber-500" />
+              <h2 className="mt-3 text-base font-bold text-navy-950">Lessons could not be loaded</h2>
+              <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500">
+                {curriculumError}
+              </p>
+              <button
+                type="button"
+                onClick={() => setCurriculumReloadKey((key) => key + 1)}
+                className="wg-action mt-3"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </button>
+            </Card>
+          )}
+
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Badge variant="slate" size="xs">
@@ -493,18 +506,18 @@ export default function LearnPage({ initialConceptId = null, onInitialConceptHan
           </div>
         </div>
 
-        <Card padding="sm" className="w-full max-w-sm shrink-0">
+        <Card padding="sm" className="w-full shrink-0 wg-focal wg-route-jewel wg-learning-record">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="text-[11px] font-medium text-slate-500">Lessons finished</div>
-              <div className="mt-0.5 text-2xl font-extrabold leading-none text-navy-950">
+              <div className="text-xs font-medium text-slate-500">Lessons finished</div>
+              <div className="mt-1 wg-result-value text-ink tabular-nums">
                 {summary.completedCount}
-                <span className="ml-1 text-sm font-medium text-slate-400">/ {summary.total}</span>
+                <span className="ml-1 text-sm font-medium text-navy-700">/ {summary.total}</span>
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-lg font-extrabold text-genie-700">{summary.percent}%</div>
-              <div className="text-[10px] font-medium text-slate-500">
+            <div className="text-right xl:border-l xl:border-rule xl:pl-4">
+              <div className="text-lg font-semibold tabular-nums text-genie-800">{summary.percent}%</div>
+              <div className="text-xs font-medium text-slate-500">
                 {summary.availableCount} ready to start
               </div>
             </div>
@@ -521,7 +534,7 @@ export default function LearnPage({ initialConceptId = null, onInitialConceptHan
             type="button"
             onClick={() => setResetOpen(true)}
             disabled={summary.completedCount === 0}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-navy-900 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-surface px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-navy-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RotateCcw className="h-3 w-3" />
             Reset progress
@@ -546,12 +559,12 @@ export default function LearnPage({ initialConceptId = null, onInitialConceptHan
         </div>
       )}
 
-      <Card padding="sm" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card padding="sm" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-canvas-subtle">
         <div className="flex items-center gap-2">
           <Info className="h-4 w-4 text-slate-400" />
           <span className="text-xs font-semibold text-navy-900">How it works</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-slate-600">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-genie-600 text-white">
               <CheckCircle2 className="h-3 w-3" />
@@ -571,33 +584,16 @@ export default function LearnPage({ initialConceptId = null, onInitialConceptHan
             Finish earlier lessons first
           </span>
         </div>
-        <p className="text-[11px] text-slate-500">
+        <p className="text-xs text-slate-500">
           Tap a locked lesson to see which lesson to finish first.
         </p>
       </Card>
 
       {curriculumLoading && <CurriculumSkeleton />}
 
-      {!curriculumLoading && curriculumError && (
-        <Card className="p-8 text-center">
-          <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" />
-          <h2 className="mt-3 text-base font-bold text-navy-950">Lessons could not be loaded</h2>
-          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
-            {curriculumError}
-          </p>
-          <button
-            type="button"
-            onClick={() => setCurriculumReloadKey((key) => key + 1)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Retry
-          </button>
-        </Card>
-      )}
 
       {!curriculumLoading && curriculum && (
-        <Card padding="sm" className="bg-slate-50/50">
+        <Card padding="sm" className="border-rule bg-surface">
           <LearningRoadmap
             branches={curriculum.branches}
             concepts={curriculum.concepts}
@@ -608,7 +604,7 @@ export default function LearnPage({ initialConceptId = null, onInitialConceptHan
         </Card>
       )}
 
-      <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-500">
+      <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-surface p-3.5 text-xs leading-relaxed text-slate-500">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
         <p>
           {session && progressSync !== 'error'

@@ -123,32 +123,28 @@ function formatDate(value) {
 
 function StepItem({ done, icon: Icon, title, detail, actionLabel, onAction }) {
   return (
-    <li className="lift pop-group flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-3.5 sm:flex-row sm:items-center">
+    <li className="flex min-w-0 flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <span
-          className={`icon-pop mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-            done ? 'bg-genie-600 text-white' : 'bg-slate-100 text-slate-500'
+          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ${
+            done ? 'bg-surface-raised text-data-positive' : 'bg-surface-raised text-action'
           }`}
           aria-hidden="true"
         >
           {done ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
         </span>
         <div className="min-w-0">
-          <p className={`text-sm font-semibold ${done ? 'text-slate-500 line-through decoration-slate-300' : 'text-navy-950'}`}>
+          <p className={`text-sm font-semibold ${done ? 'text-muted' : 'text-ink'}`}>
             {title}
             {done && <span className="sr-only"> (done)</span>}
           </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{detail}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted">{detail}</p>
         </div>
       </div>
       <button
         type="button"
         onClick={onAction}
-        className={`press shrink-0 self-start sm:self-center inline-flex items-center gap-1 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
-          done
-            ? 'border border-slate-200 text-slate-600 hover:bg-slate-50'
-            : 'bg-genie-600 text-white hover:bg-genie-700 shadow-subtle'
-        }`}
+        className={`wg-action-secondary shrink-0 self-start sm:self-center ${done ? 'text-muted' : 'text-action'}`}
       >
         {actionLabel}
         {!done && <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -169,8 +165,8 @@ export default function HomePage({ onNavigate, onOpenLesson }) {
   });
 
   const displayName =
-    profile?.displayName || user?.email?.split('@')[0] || 'there';
-  const firstName = displayName.split(' ')[0];
+    profile?.displayName || user?.email?.split('@')[0] || '';
+  const firstName = displayName.trim().split(/\s+/)[0];
   const summary = buildSummary(latestAssessment?.result);
   const lastAssessmentDate = formatDate(latestAssessment?.createdAt);
   const personalizedInsight = buildPersonalizedInsight(summary, goals);
@@ -182,27 +178,23 @@ export default function HomePage({ onNavigate, onOpenLesson }) {
 
   const learnedSome = learning.summary.completedCount > 0;
   const stepsDone = [Boolean(summary), goals.length > 0, learnedSome].filter(Boolean).length;
+  const showFirstSteps = !loading && !learning.loading && stepsDone < 3;
   const nextLesson = learning.nextConcepts[0];
 
   return (
-    <div className="space-y-6">
-      <DisclaimerBanner />
-
-      {/* Welcome */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-1">
-          <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-          <span>{currentDate}</span>
+    <div className="wg-page wg-overview min-w-0 gap-3 sm:gap-5 lg:gap-4">
+      <header className="min-w-0 border-b border-surface-line pb-3 sm:pb-4 lg:pb-3">
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="wg-title min-w-0 [overflow-wrap:anywhere]">{firstName ? `Namaste, ${firstName}` : 'Namaste'}</h1>
+          <span className="inline-flex items-center gap-2 text-[13px] text-muted"><Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />{currentDate}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
-          Namaste, {firstName}
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="mt-1.5 max-w-[70ch] text-[13px] leading-relaxed text-muted sm:text-sm">
           {summary
-            ? `Here is where your money stands${lastAssessmentDate ? ` (last check-up on ${lastAssessmentDate})` : ''} and what to do next.`
-            : 'Learn how money works, one small step at a time. Start with the steps below.'}
+            ? `Your latest money check-up${lastAssessmentDate ? ` is from ${lastAssessmentDate}` : ' is ready'}. Review your savings, spending and next steps.`
+            : 'Start with a money check-up, set a savings goal or pick up your first lesson.'}
         </p>
-      </div>
+      </header>
+      <DisclaimerBanner />
 
       {error && (
         <div className="p-3 rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-900 flex items-start justify-between gap-3">
@@ -221,67 +213,16 @@ export default function HomePage({ onNavigate, onOpenLesson }) {
         </div>
       )}
 
-      {/* Getting started: three plain steps, hidden once all are done */}
-      {!loading && !learning.loading && stepsDone < 3 && (
-        <section aria-labelledby="steps-heading">
-          <Card className="bg-gradient-to-br from-genie-50/80 via-white to-white border-genie-200/70">
-            <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
-              <div>
-                <h2 id="steps-heading" className="text-base font-bold text-navy-950">
-                  Your first steps
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Three simple things that make WealthGenie useful for you.
-                </p>
-              </div>
-              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-genie-800 border border-genie-200">
-                {stepsDone} of 3 done
-              </span>
-            </div>
-            <ol className="space-y-2.5">
-              <StepItem
-                done={Boolean(summary)}
-                icon={ClipboardCheck}
-                title="Do a 2-minute money check-up"
-                detail="Enter your monthly income and spending. We show how much you save and how long your savings would last."
-                actionLabel={summary ? 'Redo' : 'Start check-up'}
-                onAction={() => onNavigate('assessment')}
-              />
-              <StepItem
-                done={goals.length > 0}
-                icon={Target}
-                title="Set one savings goal"
-                detail="A trip, a phone or an emergency fund. Giving your saving a name makes it easier to stick to."
-                actionLabel={goals.length > 0 ? 'View goals' : 'Add a goal'}
-                onAction={() => onNavigate('goals')}
-              />
-              <StepItem
-                done={learnedSome}
-                icon={BookOpen}
-                title={
-                  nextLesson && !learnedSome
-                    ? `Read your first lesson: ${nextLesson.title}`
-                    : 'Read your first lesson'
-                }
-                detail="Each lesson takes about 5 minutes and ends with a short quiz."
-                actionLabel={learnedSome ? 'Keep learning' : 'Start lesson'}
-                onAction={() => onOpenLesson(learnedSome ? null : nextLesson?.id)}
-              />
-            </ol>
-          </Card>
-        </section>
-      )}
-
       {/* Money snapshot (before the first check-up, step 1 above already asks for it) */}
       {(loading || summary) && (
       <section aria-labelledby="financial-summary-heading">
-        <h2 id="financial-summary-heading" className="text-sm font-semibold text-navy-900 mb-3">
+        <h2 id="financial-summary-heading" className="mb-2 text-base font-semibold tracking-tight text-ink xl:text-lg xl:font-medium">
           Your money at a glance
         </h2>
         {loading ? (
           <Card className="p-8 flex items-center justify-center gap-2 text-sm text-slate-500">
             <Loader2 className="w-4 h-4 animate-spin text-genie-600" />
-            <span>Loading your saved financial data...</span>
+            <span>Loading your saved financial data…</span>
           </Card>
         ) : (
           <FinancialSummary summary={summary} isEmpty={!summary} onNavigate={onNavigate} />
@@ -289,36 +230,51 @@ export default function HomePage({ onNavigate, onOpenLesson }) {
       </section>
       )}
 
-      {/* Personalised tip */}
-      <section aria-labelledby="daily-insight-heading">
+      <div className="contents xl:grid xl:min-w-0 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-start xl:gap-5">
+        <div className={`contents ${showFirstSteps ? '' : 'xl:flex xl:min-w-0 xl:flex-col xl:gap-4'}`}>
+      <section aria-labelledby="daily-insight-heading" className={`min-w-0 ${showFirstSteps ? 'xl:col-span-2' : ''}`}>
         <h2 id="daily-insight-heading" className="sr-only">Your money tip</h2>
-        <DailyInsight
-          insight={personalizedInsight}
-          onExploreMore={() => onNavigate(insightTarget)}
-        />
+        <DailyInsight insight={personalizedInsight} onExploreMore={() => onNavigate(insightTarget)} compact={!showFirstSteps} />
       </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section aria-labelledby="lessons-heading">
-          <h2 id="lessons-heading" className="sr-only">Continue learning</h2>
-          <RecommendedLessons
-            nextConcepts={learning.nextConcepts}
-            lessons={learning.lessons}
-            summary={learning.summary}
-            loading={learning.loading}
-            onOpenLesson={onOpenLesson}
-            onNavigate={onNavigate}
-          />
+      {showFirstSteps && (
+        <section className="min-w-0 rounded-panel border border-surface-line bg-surface px-4 py-4 sm:px-6 xl:col-span-2" aria-labelledby="steps-heading">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-line pb-4">
+            <div className="min-w-0">
+              <h2 id="steps-heading" className="text-lg font-semibold tracking-tight text-ink">Your first steps</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">Build your starting point using only the details you choose to enter.</p>
+            </div>
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-action">
+              <span className="flex gap-1" aria-hidden="true">
+                {[0,1,2].map(i => <span key={i} className={`h-1.5 w-5 rounded-full ${i < stepsDone ? 'bg-data-positive' : 'bg-surface-raised'}`} />)}
+              </span>
+              <span className="tabular-nums">{stepsDone} of 3 done</span>
+            </div>
+          </header>
+          <ol className="divide-y divide-surface-line">
+            <StepItem done={Boolean(summary)} icon={ClipboardCheck} title="Do a 2-minute money check-up"
+              detail="Enter your monthly income and spending. We show how much you save and how long your savings would last."
+              actionLabel={summary ? 'Redo' : 'Start check-up'} onAction={() => onNavigate('assessment')} />
+            <StepItem done={goals.length > 0} icon={Target} title="Set one savings goal"
+              detail="A trip, a phone or an emergency fund. Giving your saving a name makes it easier to stick to."
+              actionLabel={goals.length > 0 ? 'View goals' : 'Add a goal'} onAction={() => onNavigate('goals')} />
+            <StepItem done={learnedSome} icon={BookOpen}
+              title={nextLesson && !learnedSome ? `Read your first lesson: ${nextLesson.title}` : 'Read your first lesson'}
+              detail="Each lesson takes about 5 minutes and ends with a short quiz."
+              actionLabel={learnedSome ? 'Keep learning' : 'Start lesson'}
+              onAction={() => onOpenLesson(learnedSome ? null : nextLesson?.id)} />
+          </ol>
         </section>
-
-        <section aria-labelledby="goals-heading">
-          <h2 id="goals-heading" className="sr-only">Savings goals</h2>
-          <GoalProgressCard
-            goals={goals}
-            onNavigate={onNavigate}
-            onOpenNewGoalModal={() => onNavigate('goals')}
-          />
-        </section>
+      )}
+          <section aria-labelledby="lessons-heading" className="min-w-0">
+            <h2 id="lessons-heading" className="sr-only">Continue learning</h2>
+            <RecommendedLessons nextConcepts={learning.nextConcepts} lessons={learning.lessons}
+              summary={learning.summary} loading={learning.loading} onOpenLesson={onOpenLesson} onNavigate={onNavigate} />
+          </section>
+        </div>
+          <section aria-labelledby="goals-heading" className="min-w-0 mt-2 sm:mt-0 lg:mt-1 xl:mt-0 xl:border-l xl:border-rule xl:pl-5 xl:pr-0 xl:py-0">
+            <h2 id="goals-heading" className="sr-only">Savings goals</h2>
+            <GoalProgressCard goals={goals} onNavigate={onNavigate} onOpenNewGoalModal={() => onNavigate('goals')} />
+          </section>
       </div>
     </div>
   );

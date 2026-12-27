@@ -1,0 +1,289 @@
+/* Desktop rail only. All labels and hit areas retain the qualified 224px
+   geometry; precision rim and icon housings are paint, never layout. */
+@media (min-width: 1280px) {
+  .wg-precision-rail.wg-sidebar-material {
+    position: relative;
+    background-image:
+      var(--wg-shell-rail-face-base);
+    border-right: 1px solid var(--wg-shell-rail-edge-base);
+    border-radius: 16px;
+    box-shadow:
+      var(--wg-shell-rail-shadow-base);
+  }
+  .wg-precision-rail::before {
+    /* Inset silhouette without using horizontal padding or reducing the
+       navigation text budget. The rail's own background is transparent only
+       where the progressive enhancement from the shared chrome allows it. */
+    position: absolute;
+    z-index: 0;
+    inset: 5px;
+    border: 1px solid var(--wg-shell-rail-inner-edge);
+    border-right-color: var(--wg-shell-rail-inner-light-base);
+    border-radius: 12px;
+    content: "";
+    pointer-events: none;
+  }
+  .wg-precision-rail > * { position: relative; z-index: 1; }
+
+  .wg-precision-rail .wg-rail-brand {
+    border-bottom-color: var(--wg-shell-divider);
+    box-shadow: var(--wg-shell-brand-divider-depth);
+  }
+  /* The real workbook descriptor remains legible on the brighter metal
+     crown. Its text content, wrapping and target stay unchanged. */
+  .wg-precision-rail .wg-rail-brand button .text-xs { color: var(--wg-shell-muted); }
+  .wg-precision-rail .wg-brand-jewel {
+    position: relative;
+    border: 1px solid var(--wg-shell-metal-rim);
+    border-top-color: var(--wg-shell-metal-crest);
+    border-radius: 10px;
+    background:
+      var(--wg-shell-brand-face-base);
+    box-shadow:
+      var(--wg-shell-brand-shadow-base);
+  }
+  .wg-precision-rail .wg-brand-jewel::after {
+    position: absolute;
+    content: "";
+    left: 20%; right: 20%; top: 0;
+    height: 1px;
+    background: var(--wg-shell-brand-pinlight);
+    pointer-events: none;
+  }
+  .wg-precision-rail .wg-rail-group-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--wg-shell-section-ink);
+  }
+  .wg-precision-rail .wg-rail-group-title::after {
+    height: 1px;
+    min-width: .5rem;
+    flex: 1;
+    background: var(--wg-shell-section-rule);
+    content: "";
+    pointer-events: none;
+  }
+
+  /* One active plane with a visible precision edge. No box around each
+     inactive row, no extra row padding, and no simulated status lights. */
+  .wg-precision-rail .wg-nav-item[aria-current="page"] {
+    color: var(--wg-shell-accent);
+    background:
+      var(--wg-shell-selection-face);
+    box-shadow:
+      var(--wg-shell-selection-depth);
+  }
+  .wg-precision-rail .wg-active-spine {
+    left: 3px;
+    width: 2px;
+    background: var(--wg-shell-selection-spine);
+    box-shadow: var(--wg-shell-selection-spine-shadow);
+  }
+  .wg-precision-rail .wg-nav-item[aria-current="page"] .wg-rail-icon {
+    color: var(--wg-shell-accent);
+    border-radius: 3px;
+    background: var(--wg-shell-selected-icon);
+    box-shadow: var(--wg-shell-selection-icon-depth);
+  }
+  .wg-precision-rail .wg-rail-trust {
+    border-top-color: var(--wg-shell-divider);
+    background: var(--wg-shell-trust-face);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wg-precision-rail .wg-nav-item:not([aria-current="page"]):hover {
+      background-color: var(--wg-shell-hover-surface);
+      box-shadow: var(--wg-shell-inactive-hover-depth);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .wg-precision-rail .wg-rail-icon {
+      transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+    }
+    .wg-precision-rail .wg-nav-item:not([aria-current="page"]):hover .wg-rail-icon {
+      transform: translateX(1px);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .wg-precision-rail.wg-sidebar-material {
+      background-color: var(--wg-shell-base);
+      background-image: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .wg-precision-rail::before,
+    .wg-precision-rail .wg-brand-jewel::after,
+    .wg-precision-rail .wg-rail-group-title::after { display: none; }
+    .wg-precision-rail .wg-brand-jewel { background: var(--wg-shell-metal-solid); box-shadow: none; }
+    .wg-precision-rail .wg-nav-item[aria-current="page"] {
+      background: var(--wg-shell-selected-fill);
+      box-shadow: var(--wg-shell-selection-solid-outline);
+    }
+    .wg-precision-rail .wg-active-spine { background: var(--wg-shell-accent); box-shadow: none; }
+    .wg-precision-rail .wg-nav-item[aria-current="page"] .wg-rail-icon { box-shadow: var(--wg-shell-selection-solid-icon-depth); }
+    .wg-precision-rail .wg-rail-trust { background: none; }
+  }
+  @media (forced-colors: active) {
+    .wg-precision-rail.wg-sidebar-material, .wg-precision-rail .wg-brand-jewel {
+      background: Canvas;
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+    .wg-precision-rail .wg-nav-item[aria-current="page"] {
+      /* Keep the user's system selection colors while preventing the native
+         Canvas text backplate from obscuring HighlightText on this row. */
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+      box-shadow: none;
+    }
+    .wg-precision-rail .wg-nav-item[aria-current="page"] span:not(.wg-active-spine) {
+      color: HighlightText;
+      background-color: transparent;
+    }
+    .wg-precision-rail .wg-nav-item[aria-current="page"] .wg-rail-icon {
+      background: Highlight;
+      color: HighlightText;
+      box-shadow: none;
+    }
+    .wg-precision-rail .wg-nav-item[aria-current="page"] .wg-active-spine { background: HighlightText; }
+  }
+}
+
+
+/* Actual shared-layout active marker. Position uses existing nav geometry,
+   not estimated indexes or reordered rows. The attribute excludes this
+   out-of-flow visual node from Tailwind's sibling-spacing utilities. */
+@media (min-width: 1280px) {
+  .wg-precision-rail nav[data-wgp-fluid-ready="true"] .wgp-fluid-indicator {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    border: 0;
+    border-radius: 2px;
+    background: var(--wg-shell-selection-spine);
+    box-shadow: var(--wg-shell-selection-spine-shadow);
+    transition: transform 240ms cubic-bezier(.21,1.05,.33,1);
+  }
+  .wg-precision-rail nav[data-wgp-fluid-ready="true"] .wg-active-spine {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wg-precision-rail nav[data-wgp-fluid-ready="true"] .wgp-fluid-indicator { transition: none; }
+  }
+  @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+    .wg-precision-rail nav[data-wgp-fluid-ready="true"] .wgp-fluid-indicator { display: none; }
+    .wg-precision-rail nav[data-wgp-fluid-ready="true"] .wg-active-spine { visibility: visible; }
+  }
+}
+
+/* OMEGA IV: one composed dark optical frame, not additional boxes.
+   The decorative side plate and brushed brand jewel have separate roles.
+   No material effect changes the navigation's measured 224px text area. */
+@media (min-width: 1280px) {
+  .wg-precision-rail.wg-sidebar-material {
+    background-image:
+      var(--wg-shell-rail-face);
+    border-right-color: var(--wg-shell-rail-edge);
+    border-top-color: var(--wg-shell-rail-light);
+    box-shadow: var(--wg-shell-rail-shadow);
+  }
+  /* The outer shell is a floating machined frame. One transparent material
+     layer, with opaque fallback, leaves the content geometry untouched. */
+  .wg-precision-rail.wg-sidebar-material { background-color: var(--wg-shell-base); }
+  @supports (backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px)) {
+    .wg-precision-rail.wg-sidebar-material {
+      background-color: var(--wg-shell-rail-smoke);
+      backdrop-filter: blur(18px) saturate(1.04);
+      -webkit-backdrop-filter: blur(18px) saturate(1.04);
+    }
+  }
+  .wg-precision-rail::before {
+    inset: 4px;
+    border-top-color: var(--wg-shell-rail-inner-crest);
+    border-left-color: var(--wg-shell-rail-inner-side);
+    border-right-color: var(--wg-shell-rail-inner-light);
+    border-bottom-color: transparent;
+  }
+  /* Anisotropic satin micro-lines are original and visible only within the
+     non-text metallic mark well. No tiled pattern sits behind navigation. */
+  .wg-precision-rail .wg-brand-jewel {
+    background-image:
+      var(--wg-shell-brand-face);
+    box-shadow: var(--wg-shell-brand-shadow);
+  }
+  .wg-precision-rail .wg-brand-jewel::after { opacity: .95; }
+  /* A tiny machined corner facet is separate from the directional brushed
+     face. Both are confined to the decorative brand plate, never the text. */
+  @supports (clip-path: polygon(0 0, 100% 0, 0 100%)) {
+    .wg-precision-rail .wg-brand-jewel::before {
+      position: absolute;
+      inset: 2px auto auto 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--wg-shell-brand-chamfer);
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+      pointer-events: none;
+      content: "";
+    }
+  }
+
+  /* A press is a real press, not constant ornament. The transparent pointer-
+     inert overlay remains inside the existing hit target and preserves focus. */
+  .wg-precision-rail .wg-nav-item::after {
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    content: "";
+    opacity: 0;
+    box-shadow: var(--wg-shell-nav-press-depth);
+  }
+  .wg-precision-rail .wg-nav-item:active::after { opacity: 1; }
+  .wg-precision-rail .wg-nav-item[aria-current="page"][data-wg-optic-active="true"] {
+    background-image:
+      radial-gradient(ellipse 110px 78px at var(--wg-optic-x,50%) var(--wg-optic-y,50%), var(--wg-shell-nav-optic-glint), transparent 92%),
+      var(--wg-shell-selection-face);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .wg-precision-rail .wg-nav-item::after { transition: opacity 135ms ease-out; }
+  }
+  /* Timing samples use a normalized damped harmonic response: damping ratio .82, natural frequency 27 rad/s, 240ms horizon. Not a running JS physics
+     loop; the original finite cubic-bezier remains a browser fallback.
+     Marker geometry still comes from the real active route rectangle. */
+  @supports (transition-timing-function: linear(0, 1)) {
+    .wg-precision-rail nav[data-wgp-fluid-ready="true"] .wgp-fluid-indicator {
+      transition-timing-function: linear(0, .145781, .407600, .644099, .812762, .915849, .970522, .994808, 1.002527, 1.002594, 1);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .wg-precision-rail.wg-sidebar-material {
+      background-color: var(--wg-shell-base);
+      background-image: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .wg-precision-rail .wg-brand-jewel { background: var(--wg-shell-metal-solid); box-shadow: none; }
+    .wg-precision-rail .wg-brand-jewel::before { display: none; }
+    .wg-precision-rail .wg-nav-item[aria-current="page"][data-wg-optic-active="true"] { background-image: none; }
+    .wg-precision-rail .wg-nav-item::after { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wg-precision-rail nav[data-wgp-fluid-ready="true"] .wgp-fluid-indicator { transition: none; }
+    .wg-precision-rail .wg-nav-item::after { transition: none; }
+    .wg-precision-rail .wg-nav-item[aria-current="page"][data-wg-optic-active="true"] {
+      background-image: var(--wg-shell-selection-face);
+    }
+  }
+  @media (forced-colors: active) {
+    .wg-precision-rail.wg-sidebar-material, .wg-precision-rail .wg-brand-jewel { background: Canvas; border-color: CanvasText; box-shadow: none; }
+    .wg-precision-rail .wg-nav-item[aria-current="page"] { background: Highlight; color: HighlightText; }
+    .wg-precision-rail .wg-nav-item[aria-current="page"][data-wg-optic-active="true"] { background: Highlight; }
+  }
+}

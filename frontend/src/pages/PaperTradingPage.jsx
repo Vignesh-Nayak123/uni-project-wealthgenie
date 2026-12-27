@@ -1,3 +1,4 @@
+import './route-material.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -11,6 +12,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
+import WorkspaceHeading from '../components/layout/WorkspaceHeading';
 import Card from '../components/common/Card';
 import Badge from '../components/common/Badge';
 import ReplayChart, { normalizeCandles } from '../components/charts/ReplayChart';
@@ -763,18 +765,24 @@ export default function PaperTradingPage() {
     return (
       <div className="flex items-center justify-center gap-2 py-24 text-sm text-slate-500">
         <Loader2 className="h-5 w-5 animate-spin text-genie-600" />
-        Opening your practice account...
+        Opening your practice account…
       </div>
     );
   }
   if (error) {
     return (
-      <Card className="p-8 text-center">
-        <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" />
+      <div className="wg-page wg-practice">
+        <div className="hidden xl:block">
+          <WorkspaceHeading section="Explore & practise · Virtual account" title="Practice Trading">
+            Practise with a virtual account. No real orders are placed.
+          </WorkspaceHeading>
+        </div>
+      <Card className="p-8 text-center xl:max-w-3xl xl:text-left xl:flex xl:flex-col xl:items-start">
+        <AlertTriangle className="mx-auto h-8 w-8 text-amber-500 xl:mx-0" />
         <h2 className="mt-3 text-base font-bold text-navy-950">
           Your practice account could not be opened
         </h2>
-        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">{error}</p>
+        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500 xl:mx-0">{error}</p>
         <button
           type="button"
           onClick={loadAll}
@@ -784,6 +792,7 @@ export default function PaperTradingPage() {
           Try again
         </button>
       </Card>
+      </div>
     );
   }
 
@@ -841,7 +850,7 @@ export default function PaperTradingPage() {
   const timeframeButtons = (
     <div className="flex flex-wrap items-center gap-1" role="group" aria-label={dataMode === 'replay' ? 'Chart time range' : 'Candle size'}>
       {dataMode !== 'replay' && (
-        <span className="mr-1 text-[11px] font-medium text-slate-400">Each candle =</span>
+        <span className="mr-1 text-xs font-medium text-slate-600">Each candle =</span>
       )}
       {rangeOptions.map((item) => (
         <button
@@ -849,7 +858,7 @@ export default function PaperTradingPage() {
           type="button"
           onClick={() => setRangeValue(item.id)}
           aria-pressed={rangeValue === item.id}
-          className={`press px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors ${
+          className={`press px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
             rangeValue === item.id
               ? 'bg-genie-600 text-white'
               : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -879,29 +888,15 @@ export default function PaperTradingPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="wg-page wg-practice">
       {/* Header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-genie-700 uppercase tracking-wider mb-1">
-            <CandlestickChart className="w-3.5 h-3.5" />
-            <span>Practise with virtual money</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
-            Practice Trading
-          </h1>
-          <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            You get {formatMoney(portfolio?.initialCash ?? 100000)} of pretend money to buy and
-            sell. Use the practice market any time, or real Indian share prices while the market is
-            open. No real money or real orders are ever involved, so mistakes cost nothing.
-          </p>
-        </div>
+      <WorkspaceHeading section="Explore & practise · Virtual account" title="Practice Trading" action={
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={badgeVariant} size="sm">
-            <span className={`h-1.5 w-1.5 rounded-full ${chip.tone === 'green' ? 'bg-emerald-500 animate-pulse' : 'bg-current opacity-60'}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${chip.tone === 'green' ? 'bg-emerald-500' : 'bg-current opacity-60'}`} />
             {chip.label}
           </Badge>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5" role="group" aria-label="View">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-surface p-0.5" role="group" aria-label="View">
             {[
               { id: 'learn', label: 'Simple view' },
               { id: 'terminal', label: 'Advanced view' },
@@ -911,8 +906,8 @@ export default function PaperTradingPage() {
                 type="button"
                 onClick={() => setMode(item.id)}
                 aria-pressed={mode === item.id}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  mode === item.id ? 'bg-navy-900 text-white' : 'text-slate-600 hover:text-navy-900'
+                className={`wg-route-selector px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  mode === item.id ? 'wg-pressed' : 'text-slate-600 hover:text-navy-900'
                 }`}
               >
                 {item.label}
@@ -920,28 +915,27 @@ export default function PaperTradingPage() {
             ))}
           </div>
         </div>
-      </div>
+      }>Practise with {formatMoney(portfolio?.initialCash ?? 100000)} in virtual money. Choose a practice market, follow real NSE prices when available or replay past prices. No real orders are placed.</WorkspaceHeading>
 
       {/* Account summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <dl className="wg-focal wg-route-jewel wg-practice-summary grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))]">
         {[
           { label: 'Cash left', value: formatMoney(portfolio?.cash), hint: 'Virtual money you can still use' },
           { label: 'Total worth', value: formatMoney(totalWorth === null ? null : Math.round(totalWorth * 100) / 100), hint: 'Cash + value of what you own' },
           { label: 'Profit from sales', value: formatSignedMoney(portfolio?.realizedPnl), tone: pnlTone(portfolio?.realizedPnl), hint: 'Gain or loss on things you sold' },
           { label: 'Profit on holdings', value: formatSignedMoney(Math.round(unrealizedTotal * 100) / 100), tone: pnlTone(unrealizedTotal), hint: 'If you sold everything now' },
         ].map((stat) => (
-          <Card key={stat.label} padding="sm" className="lift">
-            <div className="text-xs font-medium text-slate-500">{stat.label}</div>
-            <div className={`mt-1 text-xl font-bold tracking-tight ${stat.tone || 'text-navy-950'}`}>
-              {stat.value}
-            </div>
-            <div className="mt-1 text-[11px] text-slate-400">{stat.hint}</div>
-          </Card>
+          <div key={stat.label} className={`min-w-0 ${stat.label === 'Cash left' ? 'wg-practice-primary' : 'border-t border-rule pt-3 xl:border-l xl:border-t-0 xl:pt-0 xl:pl-4'}`}>
+            <dt className="text-sm font-medium text-slate-700">{stat.label}</dt>
+            <dd className={`mt-2 wg-money font-semibold tracking-tight tabular-nums ${stat.label === 'Cash left' ? 'wg-result-value text-ink' : 'text-xl xl:text-[1.4rem] ' + (stat.tone || 'text-ink')}`}>{stat.value}</dd>
+            <dd className="mt-2 text-xs leading-relaxed text-slate-600">{stat.hint}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
       {/* Which market to trade in */}
-      <div>
+      <section className="wg-subsection" aria-label="Practice market selection">
+        <h2 className="mb-3 font-editorial text-2xl text-navy-950">Choose a market</h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Choose a market">
           {MARKETS.map((item) => {
             const Icon = item.icon;
@@ -956,14 +950,14 @@ export default function PaperTradingPage() {
                   setFeedback('');
                 }}
                 aria-pressed={selected}
-                className={`pop-group press flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
+                className={`wg-route-selector flex min-w-0 items-start gap-2 rounded-sm border border-l-2 p-3 text-left transition-colors ${
                   selected
-                    ? 'border-genie-400 bg-genie-50/70 ring-2 ring-genie-100'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                    ? 'border-genie-700 bg-genie-50'
+                    : 'border-slate-200 bg-surface hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 <span
-                  className={`icon-pop h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-sm ${
                     selected ? 'bg-genie-600 text-white' : 'bg-slate-100 text-slate-500'
                   }`}
                 >
@@ -971,17 +965,21 @@ export default function PaperTradingPage() {
                 </span>
                 <span>
                   <span className="block text-sm font-semibold text-navy-950">{item.label}</span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{item.hint}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.hint}</span>
                 </span>
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Practice market tickers */}
       {isPractice && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <details className="border-y border-slate-300 py-1">
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-navy-900">
+            Choose a practice instrument{symbol ? ` · Current: ${symbol}` : ''}
+          </summary>
+          <div className="grid min-w-0 grid-cols-2 gap-2 pb-3 sm:grid-cols-3 xl:grid-cols-5">
           {practiceList.map((item) => {
             const up = Number(item.changePct) >= 0;
             const selected = item.symbol === symbol;
@@ -991,19 +989,19 @@ export default function PaperTradingPage() {
                 type="button"
                 onClick={() => setSymbol(item.symbol)}
                 aria-pressed={selected}
-                className={`lift press rounded-xl border bg-white p-3 text-left ${
+                className={`rounded-sm border bg-surface p-3 text-left ${
                   selected ? 'border-genie-400 ring-2 ring-genie-100' : 'border-slate-200'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="truncate text-[11px] font-bold text-navy-900">{item.symbol}</span>
+                  <span className="truncate text-xs font-bold text-navy-900">{item.symbol}</span>
                   {up ? (
                     <TrendingUp className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                   ) : (
                     <TrendingDown className="h-3.5 w-3.5 shrink-0 text-rose-600" />
                   )}
                 </div>
-                <div className="truncate text-[10px] text-slate-400">{item.kind}</div>
+                <div className="truncate text-xs text-slate-600">{item.kind}</div>
                 <div
                   key={`${item.symbol}-${item.price}`}
                   className={`mt-1 rounded px-0.5 text-base font-bold tabular-nums text-navy-950 ${
@@ -1012,20 +1010,21 @@ export default function PaperTradingPage() {
                 >
                   ₹{formatPrice(item.price)}
                 </div>
-                <div className={`text-[11px] font-semibold tabular-nums ${up ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <div className={`text-xs font-semibold tabular-nums ${up ? 'text-emerald-600' : 'text-rose-600'}`}>
                   {up ? '+' : '−'}
                   {Math.abs(Number(item.changePct) || 0).toFixed(2)}%
                 </div>
               </button>
             );
           })}
-        </div>
+          </div>
+        </details>
       )}
 
       {dataMode !== 'replay' && (
-      <>
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-start">
       {/* Live price */}
-      <Card>
+      <Card className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1040,7 +1039,7 @@ export default function PaperTradingPage() {
               {instrument?.name || 'Nippon India ETF Nifty 50 BeES'}
             </p>
             {isPractice && instrument?.description && (
-              <p className="mt-0.5 text-[11px] text-slate-400">
+              <p className="mt-0.5 text-xs text-slate-600">
                 {instrument.description} A made-up company used only for practice.
               </p>
             )}
@@ -1066,7 +1065,7 @@ export default function PaperTradingPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
+        <div className="mt-5 grid grid-cols-2 gap-4 border-y border-rule py-4 text-sm">
           {(isPractice
             ? [
                 { label: 'Opened at', value: practiceQuote?.open },
@@ -1082,7 +1081,7 @@ export default function PaperTradingPage() {
               ]
           ).map((item) => (
             <div key={item.label}>
-              <div className="text-[11px] text-slate-500">{item.label}</div>
+              <div className="text-xs text-slate-500">{item.label}</div>
               <div className="font-semibold tabular-nums text-navy-900">
                 {item.value !== undefined && item.value !== null ? `₹${formatPrice(item.value)}` : '—'}
               </div>
@@ -1091,7 +1090,7 @@ export default function PaperTradingPage() {
         </div>
 
         {!isPractice && (
-        <details className="mt-3 text-[11px] text-slate-500">
+        <details className="mt-3 text-xs text-slate-500">
           <summary className="cursor-pointer select-none font-medium text-slate-600 hover:text-navy-900">
             Price feed details
           </summary>
@@ -1148,7 +1147,7 @@ export default function PaperTradingPage() {
             <button
               type="button"
               onClick={() => setDataMode('practice')}
-              className="press rounded-md bg-genie-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-genie-700"
+              className="press rounded-md bg-genie-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-genie-700"
             >
               Try the practice market
             </button>
@@ -1164,7 +1163,7 @@ export default function PaperTradingPage() {
       </Card>
 
       {/* Order panel */}
-      <Card>
+      <Card className="wg-route-toolwell min-w-0 border-surface-control">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-navy-950">Buy or sell</h2>
@@ -1175,14 +1174,14 @@ export default function PaperTradingPage() {
           <button
             type="button"
             onClick={handleInit}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-surface px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh account
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_120px_auto] sm:items-end">
+        <div className="mt-4 grid grid-cols-1 gap-4 min-[1600px]:grid-cols-[minmax(0,1fr)_100px_auto] min-[1600px]:items-end">
           <div>
             <label htmlFor="paper-symbol" className="block text-xs font-medium text-slate-600 mb-1">
               {isPractice ? 'Practice company' : 'Share or ETF'}
@@ -1191,7 +1190,7 @@ export default function PaperTradingPage() {
               id="paper-symbol"
               value={symbol}
               onChange={(event) => setSymbol(event.target.value)}
-              className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy-900 focus:border-genie-500 focus:outline-none focus:ring-2 focus:ring-genie-100"
+              className="block w-full rounded-lg border border-slate-200 bg-surface px-3 py-2.5 text-sm text-navy-900 focus:border-genie-500 focus:outline-none focus:ring-2 focus:ring-genie-100"
             >
               {isPractice
                 ? practiceList.map((item) => (
@@ -1218,7 +1217,7 @@ export default function PaperTradingPage() {
               inputMode="numeric"
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy-900 focus:border-genie-500 focus:outline-none focus:ring-2 focus:ring-genie-100"
+              className="block w-full rounded-lg border border-slate-200 bg-surface px-3 py-2.5 text-sm text-navy-900 focus:border-genie-500 focus:outline-none focus:ring-2 focus:ring-genie-100"
             />
           </div>
           <div className="flex gap-2">
@@ -1226,7 +1225,7 @@ export default function PaperTradingPage() {
               type="button"
               disabled={!canOrder}
               onClick={() => handleOrder('buy')}
-              className="flex-1 sm:flex-none rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-subtle hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="wg-route-action flex-1 sm:flex-none rounded-control border border-emerald-400 bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-subtle hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Buy
             </button>
@@ -1234,7 +1233,7 @@ export default function PaperTradingPage() {
               type="button"
               disabled={!canOrder}
               onClick={() => handleOrder('sell')}
-              className="flex-1 sm:flex-none rounded-lg bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-subtle hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="wg-route-action flex-1 sm:flex-none rounded-control border border-rose-400 bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white shadow-subtle hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Sell
             </button>
@@ -1260,7 +1259,7 @@ export default function PaperTradingPage() {
         )}
         {orderMessages}
       </Card>
-      </>
+      </div>
       )}
 
       {/* Replay controls (replay mode only) */}
@@ -1288,7 +1287,7 @@ export default function PaperTradingPage() {
               type="button"
               disabled={!replayCanAdvance}
               onClick={nextCandle}
-              className="press rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-navy-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="press rounded-lg border border-slate-200 bg-surface px-3.5 py-2 text-xs font-semibold text-navy-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Next day
             </button>
@@ -1302,7 +1301,7 @@ export default function PaperTradingPage() {
                 inputMode="numeric"
                 value={quantity}
                 onChange={(event) => setQuantity(event.target.value)}
-                className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-navy-900 focus:border-genie-500 focus:outline-none focus:ring-2 focus:ring-genie-100"
+                className="w-20 rounded-lg border border-slate-200 bg-surface px-2 py-1.5 text-sm text-navy-900 focus:border-genie-500 focus:outline-none focus:ring-2 focus:ring-genie-100"
               />
             </label>
             <button type="button" disabled={submitting || !replayStarted} onClick={() => replayTrade('buy')} className="press rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
@@ -1318,7 +1317,7 @@ export default function PaperTradingPage() {
                 await nextCandle();
                 setFeedback('You chose to wait. No trade was made, so here is the next day.');
               }}
-              className="press rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-navy-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="press rounded-lg border border-slate-200 bg-surface px-3.5 py-2 text-xs font-semibold text-navy-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Wait (no trade)
             </button>
@@ -1338,7 +1337,7 @@ export default function PaperTradingPage() {
                   You reached the last day of the data. Press &ldquo;Restart replay&rdquo; to go again.
                 </p>
               )}
-              <p className="mt-2 text-[11px] text-amber-700">
+              <p className="mt-2 text-xs text-amber-700">
                 These are real past prices, not today&apos;s. Replay trades are marked as replay in your history.
               </p>
             </div>
@@ -1350,10 +1349,10 @@ export default function PaperTradingPage() {
       )}
 
       {mode === 'terminal' && (
-        <div className="grid grid-cols-1 lg:grid-cols-[210px_minmax(0,1fr)] gap-4 items-stretch">
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(11rem,.34fr)_minmax(0,1fr)] items-start">
           <Card padding="sm" className="lg:max-h-[520px] overflow-y-auto">
             <h2 className="font-semibold text-sm text-navy-950">Watchlist</h2>
-            <p className="text-[11px] text-slate-400 mb-2">Tap a name to trade it</p>
+            <p className="text-xs text-slate-600 mb-2">Tap a name to trade it</p>
             <div className="space-y-1">
               {watchlistRows.map((item) => (
                 <button
@@ -1369,12 +1368,12 @@ export default function PaperTradingPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-navy-900 truncate">{item.symbol}</span>
                     {item.live && (
-                      <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1 rounded">
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1 rounded">
                         LIVE
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                     <span
                       key={`${item.symbol}-${item.price}`}
                       className={`rounded px-0.5 tabular-nums ${
@@ -1396,7 +1395,7 @@ export default function PaperTradingPage() {
             </div>
           </Card>
 
-          <Card className="flex flex-col min-w-0">
+          <Card className="flex flex-col min-w-0 border-surface-control">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-navy-950">{symbol}</span>
@@ -1420,7 +1419,7 @@ export default function PaperTradingPage() {
                     type="button"
                     onClick={() => setChartType(item.id)}
                     aria-pressed={chartType === item.id}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors ${
+                    className={`wg-route-selector px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
                       chartType === item.id
                         ? 'bg-navy-900 text-white'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1449,7 +1448,7 @@ export default function PaperTradingPage() {
 
       {mode === 'learn' && (
         <>
-          <Card>
+          <Card className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h2 className="text-base font-semibold text-navy-950">Price chart</h2>
@@ -1484,8 +1483,9 @@ export default function PaperTradingPage() {
             Nothing yet. Buy a few units above to see how their value changes.
           </p>
         ) : (
-          <div className="overflow-x-auto -mx-1">
-            <table className="w-full min-w-[640px] text-sm">
+          <div className="max-w-full overflow-x-auto -mx-1" tabIndex={0} role="region" aria-label="Scrollable financial table">
+            <table className="w-full min-w-[640px] text-sm tabular-nums">
+              <caption className="sr-only">Virtual holdings at the prices shown</caption>
               <thead>
                 <tr className="text-left text-xs text-slate-500 border-b border-slate-200">
                   <th className="px-1 py-2 font-medium">Name</th>
@@ -1501,7 +1501,7 @@ export default function PaperTradingPage() {
                   <tr key={holding.symbol} className="border-b border-slate-100 last:border-0">
                     <td className="px-1 py-2.5">
                       <div className="font-semibold text-navy-900">{holding.symbol}</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-xs text-slate-600">
                         {sourceLabel(holding.priceSource)}
                         {holding.stale ? ' · delayed' : ''}
                       </div>
@@ -1520,7 +1520,7 @@ export default function PaperTradingPage() {
           </div>
         )}
         {portfolio?.valuationUpdatedAt && (
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-2 text-xs text-slate-600">
             Values updated {formatDateTime(portfolio.valuationUpdatedAt)} using the latest prices.
           </p>
         )}
@@ -1532,8 +1532,9 @@ export default function PaperTradingPage() {
         {history.length === 0 ? (
           <p className="text-sm text-slate-500">No trades yet.</p>
         ) : (
-          <div className="overflow-x-auto -mx-1">
-            <table className="w-full min-w-[640px] text-sm">
+          <div className="max-w-full overflow-x-auto -mx-1" tabIndex={0} role="region" aria-label="Scrollable financial table">
+            <table className="w-full min-w-[640px] text-sm tabular-nums">
+              <caption className="sr-only">Virtual order history, most recent first</caption>
               <thead>
                 <tr className="text-left text-xs text-slate-500 border-b border-slate-200">
                   <th className="px-1 py-2 font-medium">Type</th>
@@ -1550,7 +1551,7 @@ export default function PaperTradingPage() {
                   <tr key={`${trade.at}-${index}`} className="border-b border-slate-100 last:border-0">
                     <td className="px-1 py-2.5">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                           trade.type === 'BUY' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                         }`}
                       >

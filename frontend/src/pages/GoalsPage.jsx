@@ -1,3 +1,5 @@
+import './route-material.css';
+import WorkspaceHeading from '../components/layout/WorkspaceHeading';
 import React, { useState } from 'react';
 import {
   Target,
@@ -184,27 +186,19 @@ export default function GoalsPage() {
     totalTargeted > 0 ? Math.round((totalSaved / totalTargeted) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="wg-page wg-goals">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-genie-700 uppercase tracking-wider mb-1">
-            <Target className="w-3.5 h-3.5" />
-            <span>Savings goals</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
-            My Goals
-          </h1>
-          <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Turn big plans into small, trackable steps. Add what you are saving for and update
-            the amount as you go.
-          </p>
+          <WorkspaceHeading section="Plan my money / Savings goals" title="My Goals">
+            Keep track of what you have saved, what remains, and the date you are aiming for.
+          </WorkspaceHeading>
         </div>
 
         <button
           type="button"
           onClick={openCreateModal}
-          className="px-4 py-2.5 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800 transition-colors flex items-center gap-1.5 self-start sm:self-auto shadow-2xs"
+          className={`wg-action self-start sm:self-auto ${!loading && goals.length === 0 ? "wg-desktop-quiet" : ""}`}
         >
           <Plus className="w-4 h-4" />
           <span>Add New Goal</span>
@@ -231,20 +225,23 @@ export default function GoalsPage() {
       {loading ? (
         <Card className="p-10 flex items-center justify-center gap-2 text-sm text-slate-500">
           <Loader2 className="w-4 h-4 animate-spin text-genie-600" />
-          <span>Loading your saved goals...</span>
+          <span>Loading your saved goals…</span>
         </Card>
       ) : goals.length === 0 ? (
-        <Card className="p-12 text-center text-slate-500 border-dashed border-2">
-          <Target className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-base font-semibold text-navy-900 mb-1">No goals saved yet</p>
-          <p className="text-xs text-slate-500 mb-4 max-w-md mx-auto">
-            Set up an Indian milestone target to begin tracking your financial
-            checkpoints. Your goals will be stored against your signed-in account.
-          </p>
+        <Card className="border-l-4 border-l-genie-700 text-navy-700 xl:max-w-[58rem] xl:border-l xl:border-rule xl:bg-surface-raised xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-8">
+          <div className="xl:flex xl:items-start xl:gap-4">
+            <Target className="mb-4 h-7 w-7 shrink-0 text-genie-700 xl:mb-0 xl:mt-1" aria-hidden="true" />
+            <div>
+              <p className="text-base font-semibold text-navy-900 mb-1 xl:text-lg">No goals saved yet</p>
+              <p className="text-sm leading-relaxed text-navy-700 mb-5 max-w-md xl:mb-0">
+                Add a goal name and target amount. You can update your savings as you go.
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={openCreateModal}
-            className="px-4 py-2 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800"
+            className="px-4 py-2 bg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-navy-800 wg-desktop-primary"
           >
             Create Your First Goal
           </button>
@@ -252,20 +249,20 @@ export default function GoalsPage() {
       ) : (
         <>
           {/* Aggregate Overview Card */}
-          <Card className="bg-white">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <Card className="wg-focal wg-route-jewel">
+            <div className="grid grid-cols-1 items-end gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-10">
               <div className="space-y-1">
-                <span className="text-xs font-medium text-slate-500">Aggregate Goal Progress</span>
-                <div className="text-2xl sm:text-3xl font-extrabold text-navy-950">
+                <span className="text-xs font-medium text-slate-500">Saved across all goals</span>
+                <div className="wg-money wg-result-value wg-route-display text-ink">
                   {formatINR(totalSaved)}
-                  <span className="text-sm font-normal text-slate-400"> of {formatINR(totalTargeted)} targeted</span>
+                  <span className="block pt-1 text-sm font-normal text-navy-700"> of {formatINR(totalTargeted)} targeted</span>
                 </div>
                 <p className="text-xs text-slate-500">
                   Across {goals.length} saved milestone{goals.length === 1 ? '' : 's'}
                 </p>
               </div>
 
-              <div className="w-full md:w-64 space-y-2">
+              <div className="w-full min-w-0 space-y-3 xl:border-l xl:border-rule xl:pl-6">
                 <div className="flex justify-between text-xs font-medium">
                   <span className="text-slate-600">Funded</span>
                   <span className="font-bold text-genie-700">{totalPercentage}%</span>
@@ -282,10 +279,11 @@ export default function GoalsPage() {
                 key={category}
                 type="button"
                 onClick={() => setFilterCategory(category)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                aria-pressed={filterCategory === category}
+                className={`wg-route-selector min-h-9 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                   filterCategory === category
-                    ? 'bg-navy-900 text-white border-navy-900'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    ? 'wg-pressed'
+                    : 'bg-surface text-slate-600 border-slate-200 hover:bg-slate-50'
                 }`}
               >
                 {category}
@@ -304,7 +302,7 @@ export default function GoalsPage() {
               </p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-4 xl:gap-0">
               {filteredGoals.map((goal) => {
                 const style = goalCategoryStyle(goal.category);
                 const Icon = iconMap[style.iconName] || Target;
@@ -315,7 +313,7 @@ export default function GoalsPage() {
                 );
 
                 return (
-                  <Card key={goal.id} className="flex flex-col justify-between">
+                  <Card key={goal.id} className="wg-goal-fold flex flex-col justify-between border-rule xl:grid xl:grid-cols-[minmax(0,1.55fr)_minmax(12rem,.65fr)] xl:items-center xl:gap-6 xl:px-0 xl:py-5">
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -323,7 +321,7 @@ export default function GoalsPage() {
                             <Icon className="w-5 h-5 text-navy-700" />
                           </div>
                           <div className="min-w-0">
-                            <h3 className="text-base font-bold text-navy-950 truncate">{goal.title}</h3>
+                            <h3 className="text-base font-semibold text-navy-950 break-words">{goal.title}</h3>
                             <div className="flex flex-wrap items-center gap-2 mt-0.5">
                               <Badge variant={style.badgeVariant} size="xs">{goal.category}</Badge>
                               <span className="text-xs text-slate-400 flex items-center gap-1">
@@ -334,7 +332,7 @@ export default function GoalsPage() {
                           </div>
                         </div>
 
-                        <span className="text-sm font-bold text-navy-900 shrink-0">
+                        <span className="text-sm font-bold text-navy-900 shrink-0 xl:text-xl xl:tabular-nums">
                           {percentage}%
                         </span>
                       </div>
@@ -352,20 +350,20 @@ export default function GoalsPage() {
                           color={style.color}
                           size="md"
                         />
-                        <div className="flex justify-between text-xs">
-                          <span className="text-slate-500">
+                        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs tabular-nums">
+                          <span className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
                             Saved: <strong className="text-navy-900">{formatINR(goal.currentAmount)}</strong>
                           </span>
-                          <span className="text-slate-500">
+                          <span className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
                             Goal: <strong className="text-navy-900">{formatINR(goal.targetAmount)}</strong>
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-navy-200 pt-4 text-xs text-slate-500 xl:mt-0 xl:flex-col xl:items-start xl:justify-center xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
                       <span>
-                        Remaining: <strong className="text-navy-800">{formatINR(remaining)}</strong>
+                        Remaining: <strong className="text-navy-800 tabular-nums [overflow-wrap:anywhere] xl:block xl:mt-1 xl:text-xl xl:font-semibold">{formatINR(remaining)}</strong>
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
@@ -408,7 +406,7 @@ export default function GoalsPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="goalTitle" className="block text-xs font-semibold text-navy-900 mb-1">
+            <label htmlFor="goalTitle" className="mb-1.5 block text-sm font-medium text-navy-900">
               Goal Title
             </label>
             <input
@@ -419,20 +417,20 @@ export default function GoalsPage() {
               value={form.title}
               onChange={(e) => updateField('title', e.target.value)}
               placeholder="e.g. 6-Month Emergency Cushion"
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+              className="wg-field"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="goalCategory" className="block text-xs font-semibold text-navy-900 mb-1">
+              <label htmlFor="goalCategory" className="mb-1.5 block text-sm font-medium text-navy-900">
                 Category
               </label>
               <select
                 id="goalCategory"
                 value={form.category}
                 onChange={(e) => updateField('category', e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               >
                 {GOAL_CATEGORY_OPTIONS.map((category) => (
                   <option key={category} value={category}>
@@ -443,7 +441,7 @@ export default function GoalsPage() {
             </div>
 
             <div>
-              <label htmlFor="goalTargetDate" className="block text-xs font-semibold text-navy-900 mb-1">
+              <label htmlFor="goalTargetDate" className="mb-1.5 block text-sm font-medium text-navy-900">
                 Target Date
               </label>
               <input
@@ -451,14 +449,14 @@ export default function GoalsPage() {
                 type="date"
                 value={form.targetDate}
                 onChange={(e) => updateField('targetDate', e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="goalTargetAmount" className="block text-xs font-semibold text-navy-900 mb-1">
+              <label htmlFor="goalTargetAmount" className="mb-1.5 block text-sm font-medium text-navy-900">
                 Target Amount (₹)
               </label>
               <input
@@ -470,12 +468,12 @@ export default function GoalsPage() {
                 value={form.targetAmount}
                 onChange={(e) => updateField('targetAmount', e.target.value)}
                 placeholder="300000"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               />
             </div>
 
             <div>
-              <label htmlFor="goalCurrentAmount" className="block text-xs font-semibold text-navy-900 mb-1">
+              <label htmlFor="goalCurrentAmount" className="mb-1.5 block text-sm font-medium text-navy-900">
                 Already Saved (₹)
               </label>
               <input
@@ -486,13 +484,13 @@ export default function GoalsPage() {
                 value={form.currentAmount}
                 onChange={(e) => updateField('currentAmount', e.target.value)}
                 placeholder="50000"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="goalDescription" className="block text-xs font-semibold text-navy-900 mb-1">
+            <label htmlFor="goalDescription" className="mb-1.5 block text-sm font-medium text-navy-900">
               Description (optional)
             </label>
             <textarea
@@ -502,7 +500,7 @@ export default function GoalsPage() {
               value={form.description}
               onChange={(e) => updateField('description', e.target.value)}
               placeholder="Why this goal matters and how you plan to fund it."
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500 resize-y"
+              className="wg-field resize-y"
             />
           </div>
 
@@ -530,7 +528,7 @@ export default function GoalsPage() {
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>
                 {submitting
-                  ? 'Saving...'
+                  ? 'Saving…'
                   : editingGoal
                     ? 'Update Goal'
                     : 'Save Goal'}

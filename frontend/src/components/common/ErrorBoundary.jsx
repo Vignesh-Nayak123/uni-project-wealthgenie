@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import './common-material.css';
 
 /**
  * Minimal render-time safety net.
@@ -42,12 +43,12 @@ export default class ErrorBoundary extends React.Component {
 
     return (
       <div className="space-y-4" aria-live="assertive">
-        <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-4">
+        <div className="wg-material-error border-l-2 p-4">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" />
+            <AlertTriangle className="wg-error-icon mt-0.5 h-5 w-5 shrink-0" />
             <div>
-              <h4 className="text-sm font-bold text-rose-950">{title}</h4>
-              <p className="mt-1 text-xs leading-relaxed text-rose-900">{message}</p>
+              <h4 className="wg-error-title text-sm font-bold">{title}</h4>
+              <p className="wg-error-message mt-1 text-xs leading-relaxed">{message}</p>
             </div>
           </div>
         </div>
@@ -55,7 +56,7 @@ export default class ErrorBoundary extends React.Component {
         <button
           type="button"
           onClick={this.handleRetry}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-navy-800 hover:bg-slate-50"
+          className="wgp-action wg-action-secondary"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           {this.props.retryLabel || 'Try again'}

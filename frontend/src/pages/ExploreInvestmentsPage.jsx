@@ -1,3 +1,4 @@
+import './route-material.css';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   TrendingUp,
@@ -33,6 +34,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import WorkspaceHeading from '../components/layout/WorkspaceHeading';
+import ChartDataTable from '../components/charts/ChartDataTable';
 import Card from '../components/common/Card';
 import Badge from '../components/common/Badge';
 import { formatINR } from '../utils/formatters';
@@ -55,7 +58,7 @@ import {
 function TRITooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-lg p-3 text-xs">
+    <div className="wg-chart-tooltip bg-surface border border-slate-200 rounded-lg shadow-lg p-3 text-xs">
       <p className="font-semibold text-navy-900 mb-1">{label}</p>
       <p className="text-emerald-700">
         Nifty 50 TRI:{' '}
@@ -77,9 +80,9 @@ function SimulationTooltip({ active, payload, label }) {
   const pct = invested > 0 ? (diff / invested) * 100 : 0;
   const isFinal = payload[0]?.payload?.isFinalValuation;
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-lg p-3 text-xs space-y-1">
+    <div className="wg-chart-tooltip bg-surface border border-slate-200 rounded-lg shadow-lg p-3 text-xs space-y-1">
       <p className="font-semibold text-navy-900">
-        {label} {isFinal && <span className="font-normal text-slate-400">(valuation date)</span>}
+        {label} {isFinal && <span className="font-normal text-slate-600">(valuation date)</span>}
       </p>
       <p className="text-slate-600">
         Capital Invested: <span className="font-semibold text-navy-950">{formatINR(invested)}</span>
@@ -87,7 +90,7 @@ function SimulationTooltip({ active, payload, label }) {
       <p className="text-genie-700">
         Portfolio Value: <span className="font-bold text-genie-700">{formatINR(val)}</span>
       </p>
-      <p className={`font-medium text-[11px] ${diff >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+      <p className={`font-medium text-xs ${diff >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
         {diff >= 0 ? 'Gain' : 'Loss'}: {diff >= 0 ? '+' : '−'}
         {formatINR(Math.abs(diff))} ({diff >= 0 ? '+' : '−'}
         {Math.abs(pct).toFixed(1)}%)
@@ -121,7 +124,7 @@ const SIMULATION_ACCENTS = {
     border: 'border-indigo-200',
     button: 'bg-indigo-600',
     buttonHover: 'hover:bg-indigo-700',
-    stroke: '#4f46e5',
+    stroke: '#A1CBE8',
     ring: 'ring-indigo-200',
   },
   'mutual-fund': {
@@ -130,7 +133,7 @@ const SIMULATION_ACCENTS = {
     border: 'border-genie-200',
     button: 'bg-genie-600',
     buttonHover: 'hover:bg-genie-700',
-    stroke: '#16a34a',
+    stroke: '#8CD9C9',
     ring: 'ring-genie-200',
   },
 };
@@ -271,7 +274,7 @@ function PlannerStat({ icon: Icon, label, value, hint, tone = 'navy' }) {
   };
 
   return (
-    <div className="p-3 rounded-xl bg-white border border-slate-200/90 shadow-subtle">
+    <div className="min-w-0 bg-surface p-3">
       <div className="flex items-center gap-2 mb-1">
         <span
           className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${
@@ -280,12 +283,12 @@ function PlannerStat({ icon: Icon, label, value, hint, tone = 'navy' }) {
         >
           <Icon className="w-3.5 h-3.5" />
         </span>
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+        <span className="text-xs font-semibold tracking-normal text-slate-500">
           {label}
         </span>
       </div>
-      <div className="text-sm font-bold text-navy-950 break-words">{value}</div>
-      {hint && <div className="text-[11px] text-slate-500 mt-0.5">{hint}</div>}
+      <div className="break-words text-lg font-semibold tracking-tight tabular-nums text-navy-950">{value}</div>
+      {hint && <div className="text-xs text-slate-500 mt-0.5">{hint}</div>}
     </div>
   );
 }
@@ -313,7 +316,7 @@ function PlannerWarning({ warning }) {
  */
 function formatMetricPct(value, { signed = false } = {}) {
   if (value === null || value === undefined || !Number.isFinite(Number(value))) {
-    return 'N/A — not computable from verified history';
+    return 'N/A: not computable from verified history';
   }
   const pctValue = Number(value) * 100;
   const sign = signed && pctValue > 0 ? '+' : '';
@@ -332,7 +335,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
 
   if (fundsMeta.status !== 'connected') {
     return (
-      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2">
+      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
         <Database className="w-4 h-4 shrink-0 mt-0.5" />
         <div>
           <p className="font-semibold">Verified fund screening is unavailable right now</p>
@@ -349,14 +352,14 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
       key !== 'note' && Number(count) > 0
     );
     return (
-      <div className="p-4 rounded-xl border border-slate-200 bg-white">
+      <div className="p-4 rounded-xl border border-slate-200 bg-surface">
         <div className="flex flex-wrap items-center gap-2 mb-1.5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="text-xs font-bold tracking-normal text-slate-500">
             Verified fund suggestions
           </div>
           <Badge variant="gray" size="xs">no eligible funds</Badge>
         </div>
-        <p className="text-[11px] text-slate-600">
+        <p className="text-xs text-slate-600">
           No funds in the verified dataset passed the hard eligibility checks for your
           profile (Riskometer band, category, horizon, expense-ratio disclosure, NAV
           freshness and required return-history windows). This is a deliberate
@@ -368,7 +371,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
             {exclusionRows.map(([rule, count]) => (
               <span
                 key={rule}
-                className="px-2 py-0.5 rounded-full bg-slate-50 border border-slate-100 text-[10px] text-slate-500"
+                className="px-2 py-0.5 rounded-full bg-slate-50 border border-slate-100 text-xs text-slate-500"
               >
                 {rule}: {count} removed
               </span>
@@ -382,7 +385,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="text-xs font-bold tracking-normal text-slate-500">
           Verified fund suggestions
         </div>
         <Badge variant="indigo" size="xs">
@@ -390,7 +393,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
         </Badge>
       </div>
       {funds.map((fund, index) => (
-        <div key={fund.schemeCode} className="p-4 rounded-xl border border-slate-200 bg-white">
+        <div key={fund.schemeCode} className="p-4 rounded-xl border border-slate-200 bg-surface">
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="text-xs font-bold text-navy-950">
               #{index + 1} {fund.schemeName}
@@ -403,7 +406,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
             )}
             <Badge variant="indigo" size="xs">Score {Number(fund.score).toFixed(2)}</Badge>
           </div>
-          <p className="text-[11px] text-slate-600">
+          <p className="text-xs text-slate-600">
             {[fund.amc, fund.category, fund.plan, fund.option].filter(Boolean).join(' · ')}
             {fund.nav?.value !== null && fund.nav?.value !== undefined && (
               <> · NAV ₹{Number(fund.nav.value).toLocaleString('en-IN', {
@@ -417,7 +420,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
           </p>
 
           {/* Historical performance — displayed for transparency, never scored */}
-          <div className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[10px]">
+          <div className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
             {[
               ['1Y return', fund.historicalMetrics?.oneYearReturn, true],
               ['3Y p.a.', fund.historicalMetrics?.threeYearReturn, true],
@@ -432,7 +435,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
             ))}
           </div>
 
-          <ul className="mt-2 space-y-1 text-[11px] text-slate-700 list-disc pl-4">
+          <ul className="mt-2 space-y-1 text-xs text-slate-700 list-disc pl-4">
             {(fund.reasons || []).map((reason) => (
               <li key={reason}>{reason}</li>
             ))}
@@ -440,35 +443,35 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
 
           {/* Per-factor score breakdown mirrors the category cards */}
           {fund.scoreBreakdown && (
-            <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px]">
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
               {Object.entries(fund.scoreBreakdown).map(([factor, detail]) => (
                 <div key={factor} className="p-2 rounded-lg bg-slate-50 border border-slate-100">
                   <div className="font-semibold text-navy-900">{factor}</div>
                   <div className="text-slate-500">
                     {Math.round(detail.factor * 100)}% × weight {detail.weight}
                   </div>
-                  <div className="text-slate-400 mt-0.5">{detail.reason}</div>
+                  <div className="text-slate-600 mt-0.5">{detail.reason}</div>
                 </div>
               ))}
             </div>
           )}
 
           {fund.riskWarnings?.length > 0 && (
-            <ul className="mt-2 space-y-1 text-[10px] text-amber-700 list-disc pl-4">
+            <ul className="mt-2 space-y-1 text-xs text-amber-700 list-disc pl-4">
               {fund.riskWarnings.map((warning) => (
                 <li key={warning}>{warning}</li>
               ))}
             </ul>
           )}
           {fund.benchmark && (
-            <p className="mt-1.5 text-[10px] text-slate-400">Benchmark: {fund.benchmark}</p>
+            <p className="mt-1.5 text-xs text-slate-600">Benchmark: {fund.benchmark}</p>
           )}
         </div>
       ))}
 
       {/* Transparent scoring summary */}
       {weights && (
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-[10px] text-slate-600">
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600">
           <p className="font-semibold text-navy-900 mb-1">
             Fund ranking weights (fixed, published):
           </p>
@@ -477,7 +480,7 @@ function FundRecommendationsSection({ fundsMeta, funds, readinessStatus }) {
               <span key={factor}>{factor}: {weight}</span>
             ))}
           </div>
-          <p className="mt-1 text-slate-400">
+          <p className="mt-1 text-slate-600">
             {fundsMeta.scoring?.note}
             {fundsMeta.scoring?.catalogNote ? ` ${fundsMeta.scoring.catalogNote}` : ''}
           </p>
@@ -575,9 +578,9 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
   const explanation = result?.explanation ?? null;
 
   const inputClasses =
-    'w-full pl-3 pr-3 py-2 text-sm font-semibold text-navy-950 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-genie-300';
+    'w-full pl-3 pr-3 py-2 text-sm font-semibold text-navy-950 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-genie-300';
   const selectClasses =
-    'w-full py-2 pl-2.5 pr-6 text-sm font-semibold text-navy-950 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-genie-300';
+    'w-full py-2 pl-2.5 pr-6 text-sm font-semibold text-navy-950 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-genie-300';
 
   return (
     <Card className="border-indigo-200/80 shadow-sm">
@@ -592,15 +595,15 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
             Readiness calculations and category fit run deterministically on your own
-            numbers. Fund suggestions come only from the verified AMFI/SEBI dataset —
-            every figure shown is traceable data, never invented.
+            numbers. Fund suggestions come only from the verified AMFI/SEBI dataset.
+            Every figure shown is traceable data, never invented.
           </p>
         </div>
         <button
           type="button"
           onClick={fetchGuidance}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
         >
           {loading ? (
             <>
@@ -619,7 +622,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
       {/* Profile inputs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Monthly income (₹)</span>
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">Monthly income (₹)</span>
           <input
             type="number" min="0" step="100"
             value={form.monthlyIncome}
@@ -628,7 +631,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           />
         </label>
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Monthly expenses (₹)</span>
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">Monthly expenses (₹)</span>
           <input
             type="number" min="0" step="100"
             value={form.monthlyExpenses}
@@ -637,7 +640,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           />
         </label>
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Accessible savings (₹)</span>
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">Accessible savings (₹)</span>
           <input
             type="number" min="0" step="100"
             value={form.accessibleSavings}
@@ -646,7 +649,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           />
         </label>
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Loan payments inside expenses (₹)</span>
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">Loan payments inside expenses (₹)</span>
           <input
             type="number" min="0" step="100"
             value={form.emiPayments}
@@ -655,7 +658,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           />
         </label>
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Income stability</span>
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">Income stability</span>
           <select
             value={form.incomeStability}
             onChange={(e) => updateField('incomeStability', e.target.value)}
@@ -667,21 +670,21 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           </select>
         </label>
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Risk tolerance (1–5)</span>
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">Risk tolerance (1–5)</span>
           <select
             value={form.riskTolerance}
             onChange={(e) => updateField('riskTolerance', Number(e.target.value))}
             className={selectClasses}
           >
-            <option value="1">1 — Very low</option>
-            <option value="2">2 — Low</option>
-            <option value="3">3 — Moderate</option>
-            <option value="4">4 — High</option>
-            <option value="5">5 — Very high</option>
+            <option value="1">1: Very low</option>
+            <option value="2">2: Low</option>
+            <option value="3">3: Moderate</option>
+            <option value="4">4: High</option>
+            <option value="5">5: Very high</option>
           </select>
         </label>
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">
             Horizon · {form.horizonYears} yr
           </span>
           <input
@@ -692,7 +695,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           />
         </label>
         <label className="block">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">May need money within (months)</span>
+          <span className="block text-xs font-semibold tracking-normal text-slate-500 mb-1">May need money within (months)</span>
           <input
             type="number" min="0" step="1"
             value={form.liquidityNeedMonths}
@@ -703,7 +706,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-700 flex items-start gap-2 mb-5">
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2 mb-5">
           <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -713,7 +716,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
         <div className="space-y-5">
           {/* Readiness summary */}
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+            <div className="text-xs font-bold tracking-normal text-slate-500 mb-2">
               Financial readiness (deterministic)
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -772,11 +775,11 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           {/* Ranked category recommendations with score breakdowns */}
           {result.categoryRecommendations?.length > 0 && (
             <div className="space-y-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-xs font-bold tracking-normal text-slate-500">
                 Suggested categories (ranked by transparent scoring)
               </div>
               {result.categoryRecommendations.map((rec) => (
-                <div key={rec.categoryId} className="p-4 rounded-xl border border-slate-200 bg-white">
+                <div key={rec.categoryId} className="p-4 rounded-xl border border-slate-200 bg-surface">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <span className="text-xs font-bold text-navy-950">
                       #{rec.rank} {rec.label}
@@ -786,24 +789,24 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
                     </Badge>
                     <Badge variant="green" size="xs">Score {rec.score.toFixed(2)}</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-600">{rec.description}</p>
-                  <ul className="mt-2 space-y-1 text-[11px] text-slate-700 list-disc pl-4">
+                  <p className="text-xs text-slate-600">{rec.description}</p>
+                  <ul className="mt-2 space-y-1 text-xs text-slate-700 list-disc pl-4">
                     {rec.reasons.map((reason) => (
                       <li key={reason}>{reason}</li>
                     ))}
                   </ul>
-                  <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px]">
+                  <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
                     {Object.entries(rec.scoreBreakdown).map(([factor, detail]) => (
                       <div key={factor} className="p-2 rounded-lg bg-slate-50 border border-slate-100">
                         <div className="font-semibold text-navy-900">{factor}</div>
                         <div className="text-slate-500">
                           {Math.round(detail.factor * 100)}% × weight {detail.weight}
                         </div>
-                        <div className="text-slate-400 mt-0.5">{detail.reason}</div>
+                        <div className="text-slate-600 mt-0.5">{detail.reason}</div>
                       </div>
                     ))}
                   </div>
-                  <ul className="mt-2 space-y-1 text-[10px] text-slate-500 list-disc pl-4">
+                  <ul className="mt-2 space-y-1 text-xs text-slate-500 list-disc pl-4">
                     {rec.risks.map((risk) => (
                       <li key={risk}>{risk}</li>
                     ))}
@@ -825,13 +828,13 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
           {/* Excluded options with explicit reasons */}
           {result.excluded.length > 0 && (
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <div className="text-xs font-bold tracking-normal text-slate-500 mb-2">
                 Not suggested right now
               </div>
               <div className="space-y-1.5">
                 {result.excluded.map((entry) => (
-                  <div key={entry.categoryId} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
-                    <strong className="text-navy-900">{entry.label}</strong> — {entry.reason}
+                  <div key={entry.categoryId} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-600">
+                    <strong className="text-navy-900">{entry.label}</strong>: {entry.reason}
                   </div>
                 ))}
               </div>
@@ -840,12 +843,12 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
 
           {/* Missing information that would change the result */}
           {result.missingMaterial?.length > 0 && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
               <p className="font-semibold mb-1">Missing information that shapes this result:</p>
               <ul className="list-disc pl-4 space-y-0.5">
                 {result.missingMaterial.map((item) => (
                   <li key={item.field}>
-                    <strong>{item.field}</strong> — {item.why}
+                    <strong>{item.field}</strong>: {item.why}
                   </li>
                 ))}
               </ul>
@@ -854,7 +857,7 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
 
           {/* Explanation: deterministic text, plus optional LLM rewording */}
           {explanation && (
-            <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950">
+            <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <p className="font-bold">Plain-language explanation</p>
                 <Badge variant={explanation.generative?.source === 'gemini' ? 'indigo' : 'gray'} size="xs">
@@ -876,17 +879,17 @@ function PersonalizedGuidance({ snapshot, onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate?.('twin')}
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-slate-300"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-slate-200 text-slate-700 hover:border-slate-300"
             >
               <Sparkles className="w-3 h-3" />
-              Compare plans in the What-if Planner
+              Compare in What-if Planner
               <ArrowRight className="w-3 h-3" />
             </button>
-            <p className="text-[10px] text-slate-500 flex-1 min-w-0">{result.disclaimer}</p>
+            <p className="text-xs text-slate-500 flex-1 min-w-0">{result.disclaimer}</p>
           </div>
 
           {result.notes?.length > 0 && (
-            <ul className="space-y-1 text-[10px] text-slate-500 list-disc pl-4">
+            <ul className="space-y-1 text-xs text-slate-500 list-disc pl-4">
               {result.notes.map((note) => (
                 <li key={note}>{note}</li>
               ))}
@@ -969,6 +972,43 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
   const [historicalStatus, setHistoricalStatus] = useState('loading');
   const [historicalMeta, setHistoricalMeta] = useState({});
   const [timeRange, setTimeRange] = useState('All');
+  // Desktop chart optics only: keep the existing mobile Recharts behavior.
+  // Real dataset/range changes can receive a short visual reveal without
+  // interpolating the values or remounting the user's chart.
+  const [desktopCharts, setDesktopCharts] = useState(() => (
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches
+  ));
+  const triChartRef = useRef(null);
+  const previousRangeRef = useRef(timeRange);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const sync = () => setDesktopCharts(desktop.matches);
+    sync();
+    desktop.addEventListener?.('change', sync);
+    return () => desktop.removeEventListener?.('change', sync);
+  }, []);
+  useEffect(() => {
+    const changed = previousRangeRef.current !== timeRange;
+    previousRangeRef.current = timeRange;
+    const element = triChartRef.current;
+    if (!changed || !desktopCharts || !element) return undefined;
+    const allowed = () =>
+      window.matchMedia('(min-width: 1280px)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !window.matchMedia('(forced-colors: active)').matches;
+    if (!allowed()) return undefined;
+    element.classList.remove('wg-route-data-reveal');
+    let secondFrame;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        if (allowed()) element.classList.add('wg-route-data-reveal');
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
+    };
+  }, [timeRange, desktopCharts]);
 
   // Verified AMFI mutual fund schemes
   const [mutualFunds, setMutualFunds] = useState({
@@ -1392,22 +1432,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
     hasSurplusValue && Number(snapshot.monthlySurplus) > 0;
 
   return (
-    <div className="space-y-8">
+    <div className="wg-page wg-investment-lab">
       {/* 1. Page introduction and financial-data status */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-genie-700 uppercase tracking-wider mb-1">
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>Learn before you invest</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
-          Explore Investments
-        </h1>
-        <p className="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-          See how regular investing could grow using your own numbers, and how real
-          Indian market indexes have behaved in the past. Everything here is an
-          illustration for learning, not a prediction or advice.
-        </p>
-      </div>
+      <WorkspaceHeading section="Explore & practise · Investments" title="Explore Investments">
+        Model regular contributions, compare investment categories or study historical Indian market data. These are learning tools, not predictions or investment advice.
+      </WorkspaceHeading>
 
       <Card
         padding="sm"
@@ -1423,8 +1452,8 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <span>Loading your latest money check-up…</span>
           </div>
         ) : snapshot ? (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white border border-genie-200 text-genie-700 flex items-center justify-center shrink-0">
+          <div className="grid items-start grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-2 lg:grid-cols-[2rem_minmax(0,1fr)_auto] lg:items-center">
+            <div className="w-8 h-8 rounded-control bg-surface border border-genie-200 text-genie-700 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div className="flex-1 min-w-0">
@@ -1434,7 +1463,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 </p>
                 <Badge variant="green" size="xs">Your numbers</Badge>
               </div>
-              <p className="text-[11px] text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Saved {formatAssessmentDate(snapshot.createdAt) || 'recently'}. The
                 snapshot and warnings below use only these saved figures.
               </p>
@@ -1442,36 +1471,36 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <button
               type="button"
               onClick={() => refreshUserData?.()}
-              className="inline-flex items-center gap-1.5 self-start sm:self-auto text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-slate-300"
+              className="col-start-2 lg:col-start-auto justify-self-start inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-control bg-surface border border-slate-200 text-slate-700 hover:border-slate-300"
             >
               <RefreshCw className="w-3 h-3" />
               Refresh
             </button>
           </div>
         ) : (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+          <div className="grid items-start grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-2 lg:grid-cols-[2rem_minmax(0,1fr)_auto] lg:items-center">
+            <div className="w-8 h-8 rounded-control bg-surface border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
               <AlertCircle className="w-5 h-5" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-navy-950">
                 No money check-up saved yet
               </p>
-              <p className="text-[11px] text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Personal surplus, emergency coverage, and goal comparisons stay empty
                 until you do a money check-up. You can still explore hypothetical
                 contributions below; WealthGenie will not invent personal figures.
               </p>
               {userDataError && (
-                <p className="text-[11px] text-rose-700 mt-1">{userDataError}</p>
+                <p className="text-xs text-rose-700 mt-1">{userDataError}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => onNavigate?.('assessment')}
-              className="inline-flex items-center gap-1.5 self-start sm:self-auto text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-navy-950 text-white hover:bg-navy-800"
+              className="col-start-2 lg:col-start-auto justify-self-start inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-control bg-navy-950 text-white hover:bg-navy-800"
             >
-              Open Financial Assessment
+              Open money check-up
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
@@ -1480,11 +1509,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
       {/* Section tabs */}
       <div
-        className="sticky top-16 z-10 -mx-1 rounded-2xl border border-slate-200 bg-white/90 p-1.5 shadow-subtle backdrop-blur"
+        className="sticky top-16 z-10 border-b border-slate-300 bg-canvas xl:top-[5.25rem] xl:rounded-panel xl:border xl:border-rule xl:bg-surface-rail"
         role="tablist"
         aria-label="Explore Investments sections"
       >
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-0">
           {EXPLORE_TABS.map((tab) => {
             const Icon = tab.icon;
             const selected = activeSection === tab.id;
@@ -1495,22 +1524,32 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 role="tab"
                 id={`explore-tab-${tab.id}`}
                 aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                onKeyDown={event => {
+                  const index = EXPLORE_TABS.findIndex(entry => entry.id === tab.id);
+                  const next = ({ ArrowRight: (index + 1) % EXPLORE_TABS.length, ArrowLeft: (index + EXPLORE_TABS.length - 1) % EXPLORE_TABS.length, Home: 0, End: EXPLORE_TABS.length - 1 })[event.key];
+                  if (typeof next !== 'number') return;
+                  event.preventDefault();
+                  const id = EXPLORE_TABS[next].id;
+                  selectSection(id);
+                  document.getElementById(`explore-tab-${id}`)?.focus();
+                }}
                 aria-controls={`explore-panel-${tab.id}`}
                 onClick={() => selectSection(tab.id)}
-                className={`pop-group press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                  selected ? 'bg-navy-900 text-white shadow-card' : 'text-slate-600 hover:bg-slate-100'
+                className={`wg-route-selector relative flex min-h-12 min-w-0 items-center justify-center gap-2 border-b-2 px-1 py-2 text-center sm:justify-start sm:px-3 sm:text-left transition-colors motion-safe:lg:transition-[background-color,border-color,color,box-shadow] ${
+                  selected ? 'border-genie-700 bg-genie-50 text-navy-950 lg:rounded-[.5rem] lg:bg-gradient-to-b lg:from-surface-raised lg:to-surface lg:shadow-[inset_0_1px_0_var(--wg-route-selected-tab-top-light),inset_1px_0_0_var(--wg-route-selected-tab-inset-edge),0_5px_12px_-10px_var(--wg-route-lesson-elevation)]' : 'border-transparent text-slate-600 hover:bg-slate-100 lg:hover:bg-surface-raised/65'
                 }`}
               >
                 <span
-                  className={`icon-pop h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                    selected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'
+                  className={`hidden h-7 w-7 shrink-0 items-center justify-center sm:flex ${
+                    selected ? 'text-genie-800 lg:rounded-control lg:bg-action/10 lg:text-action lg:shadow-[inset_0_1px_0_var(--wg-route-selected-tab-icon-light)]' : 'text-slate-600'
                   }`}
                 >
                   <Icon className="m-auto h-4 w-4" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-bold">{tab.label}</span>
-                  <span className={`hidden text-[11px] leading-snug md:block ${selected ? 'text-slate-300' : 'text-slate-400'}`}>
+                  <span className={`hidden text-xs leading-snug lg:block text-slate-600`}>
                     {tab.hint}
                   </span>
                 </span>
@@ -1524,16 +1563,9 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
       <div id="explore-panel-planner" role="tabpanel" aria-labelledby="explore-tab-planner" className="fade-up space-y-8">
       {/* 2. Personalized financial snapshot */}
       {snapshot && (
-        <section>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 className="text-base font-bold text-navy-950">
-              Your financial snapshot
-            </h2>
-            <span className="text-[11px] text-slate-500">
-              From your latest money check-up
-            </span>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        <details className="border-y border-slate-300">
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-navy-900">View the figures from your latest check-up</summary>
+          <div className="grid min-w-0 grid-cols-1 gap-px bg-slate-200 sm:grid-cols-2 xl:grid-cols-3">
             <PlannerStat
               icon={Wallet}
               label="Monthly income"
@@ -1601,11 +1633,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
               }
             />
           </div>
-        </section>
+        </details>
       )}
 
       {/* 3. Interactive investment planner */}
-      <Card className="border-genie-200/80 shadow-sm">
+      <Card className="border-rule bg-surface xl:border-0 xl:bg-transparent xl:p-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2 mb-5">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-genie-50 text-genie-700 flex items-center justify-center">
@@ -1614,7 +1646,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-bold text-navy-950">
-                  Personalized Investment Planner
+                  Monthly investment planner
                 </h2>
                 <Badge variant="green" size="xs">Hypothetical</Badge>
               </div>
@@ -1624,7 +1656,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             </div>
           </div>
           {snapshot && (
-            <span className="text-[11px] text-slate-500">
+            <span className="text-xs text-slate-500">
               Suggested start: {formatINR(suggestedMonthlyContribution(snapshot.monthlySurplus))} / month
             </span>
           )}
@@ -1638,20 +1670,48 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="min-w-0 xl:grid xl:grid-cols-[minmax(0,.86fr)_minmax(0,1.14fr)] xl:grid-rows-[auto_minmax(0,1fr)] xl:items-start xl:gap-x-8 xl:gap-y-3">
+            <div className="wg-focal wg-route-jewel grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,.65fr)] lg:items-center xl:col-start-2 xl:row-start-1 xl:grid-cols-1 xl:gap-3 2xl:grid-cols-[minmax(0,1.35fr)_minmax(0,.65fr)] lg:relative lg:isolate lg:overflow-hidden">
+              <div>
+                <div className="text-sm font-medium text-muted">
+                  Hypothetical portfolio value after {formatMonths(plannerMonths)}
+                </div>
+                <div className="wg-result-value wg-route-display text-ink mt-2">
+                  {formatINR(projection.futureValue)}
+                </div>
+              </div>
+              <div
+                className={`min-w-0 justify-self-start inline-flex flex-wrap items-center gap-2 text-sm font-semibold px-3 py-2 rounded-control ${
+                  projection.gain === 0
+                    ? 'bg-surface-raised text-muted border border-rule'
+                    : projection.gain > 0
+                      ? 'bg-emerald-50 text-data-positive border border-emerald-200'
+                      : 'bg-rose-50 text-rose-800 border border-rose-200'
+                }`}
+              >
+                {projection.gain > 0 ? (
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                ) : projection.gain < 0 ? (
+                  <ArrowDownRight className="w-3.5 h-3.5" />
+                ) : null}
+                {formatSignedINR(projection.gain)} hypothetical{' '}
+                {projection.gain >= 0 ? 'gain' : 'loss'}
+              </div>
+            </div>
+        <div className="mt-5 grid grid-cols-1 gap-6 items-start xl:contents">
           {/* Planner controls */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className="wg-route-toolwell min-w-0 space-y-5 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:border-y xl:border-rule xl:bg-canvas-subtle xl:px-5 xl:py-4 xl:rounded-panel xl:border-x xl:border-t-action/25 xl:bg-gradient-to-br xl:from-surface-raised xl:via-surface xl:to-surface-rail xl:shadow-[inset_0_1px_0_var(--wg-route-planner-top-light),0_12px_28px_-23px_var(--wg-route-overlay-elevation)] forced-colors:shadow-none">
             <div>
               <div className="flex items-end justify-between gap-2 mb-1.5">
                 <label htmlFor="planner-contribution" className="text-xs font-semibold text-navy-900">
                   Monthly contribution
                 </label>
-                <span className="text-xs font-bold text-genie-700">
+                <span className="text-xs font-bold text-genie-700 xl:rounded-[.3rem] xl:bg-surface-field xl:px-1.5 xl:font-semibold xl:tabular-nums xl:shadow-[inset_0_1px_2px_var(--wg-route-actual-readout-recess)] forced-colors:shadow-none">
                   {formatINR(monthlyContribution)} / month
                 </span>
               </div>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">₹</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-600">₹</span>
                 <input
                   id="planner-contribution"
                   type="number"
@@ -1670,7 +1730,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                         : 0
                     );
                   }}
-                  className="w-full pl-7 pr-3 py-2 text-sm font-bold text-navy-950 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-genie-300"
+                  className="w-full pl-7 pr-3 py-2 text-sm font-bold text-navy-950 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-genie-300 lg:shadow-[inset_0_1px_3px_var(--wg-route-pressed-depth)] lg:focus:border-action forced-colors:shadow-none"
                 />
               </div>
               <input
@@ -1680,7 +1740,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 step="500"
                 value={Math.min(monthlyContribution, contributionSliderMax)}
                 onChange={(e) => setMonthlyContribution(Number(e.target.value))}
-                className="w-full mt-3 accent-genie-600 cursor-pointer"
+                className="w-full mt-3 accent-genie-600 cursor-pointer lg:hover:drop-shadow-[0_0_3px_var(--wg-route-range-hover-light)] motion-safe:lg:transition-[filter] forced-colors:drop-shadow-none"
                 aria-label="Monthly contribution slider"
               />
               <div className="flex flex-wrap gap-1.5 mt-2">
@@ -1692,11 +1752,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                         suggestedMonthlyContribution(snapshot.monthlySurplus)
                       )
                     }
-                    className={`px-2.5 py-1 text-[11px] rounded-lg font-medium transition-colors ${
+                    className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                       monthlyContribution ===
                       suggestedMonthlyContribution(snapshot.monthlySurplus)
-                        ? 'bg-genie-600 text-white'
-                        : 'bg-genie-50 text-genie-800 border border-genie-200 hover:bg-genie-100'
+                        ? 'bg-genie-600 text-white lg:shadow-[inset_0_1px_0_var(--wg-route-preset-selected-rim)]'
+                        : 'bg-genie-50 text-genie-800 border border-genie-200 hover:bg-genie-100 lg:hover:shadow-[inset_0_1px_0_var(--wg-route-preset-hover-rim)]'
                     }`}
                   >
                     Suggested
@@ -1710,10 +1770,10 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                     key={amount}
                     type="button"
                     onClick={() => setMonthlyContribution(amount)}
-                    className={`px-2.5 py-1 text-[11px] rounded-lg font-medium transition-colors ${
+                    className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                       monthlyContribution === amount
-                        ? 'bg-navy-950 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-navy-950 text-white lg:shadow-[inset_0_1px_0_var(--wg-route-preset-selected-rim)]'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 lg:hover:shadow-[inset_0_1px_0_var(--wg-route-preset-hover-rim)]'
                     }`}
                   >
                     {formatINR(amount)}
@@ -1721,7 +1781,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 ))}
               </div>
               {contributionPercentOfSurplus !== null && (
-                <p className="mt-2 text-[11px] text-slate-500">
+                <p className="mt-2 text-xs text-slate-500">
                   This uses {contributionPercentOfSurplus.toFixed(0)}% of your{' '}
                   {formatINR(snapshot.monthlySurplus)} monthly surplus.
                 </p>
@@ -1731,7 +1791,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-navy-900 mb-1.5">
                 <label htmlFor="planner-horizon">Investment horizon</label>
-                <span className="text-genie-700">
+                <span className="text-genie-700 xl:rounded-[.3rem] xl:bg-surface-field xl:px-1.5 xl:font-semibold xl:tabular-nums xl:shadow-[inset_0_1px_2px_var(--wg-route-actual-readout-recess)] forced-colors:shadow-none">
                   {horizonYears} yr &bull; {plannerMonths} contributions
                 </span>
               </div>
@@ -1743,9 +1803,9 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 step="1"
                 value={horizonYears}
                 onChange={(e) => setHorizonYears(Number(e.target.value))}
-                className="w-full accent-genie-600 cursor-pointer"
+                className="w-full accent-genie-600 cursor-pointer lg:hover:drop-shadow-[0_0_3px_var(--wg-route-range-hover-light)] motion-safe:lg:transition-[filter] forced-colors:drop-shadow-none"
               />
-              <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+              <div className="flex justify-between text-xs text-slate-600 mt-1">
                 <span>1 year</span>
                 <span>20 years</span>
                 <span>40 years</span>
@@ -1755,7 +1815,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-navy-900 mb-1.5">
                 <label htmlFor="planner-return">Hypothetical annual return</label>
-                <span className="text-genie-700">{annualRate}% p.a.</span>
+                <span className="text-genie-700 xl:rounded-[.3rem] xl:bg-surface-field xl:px-1.5 xl:font-semibold xl:tabular-nums xl:shadow-[inset_0_1px_2px_var(--wg-route-actual-readout-recess)] forced-colors:shadow-none">{annualRate}% p.a.</span>
               </div>
               <input
                 id="planner-return"
@@ -1765,9 +1825,9 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 step="0.5"
                 value={annualRate}
                 onChange={(e) => setAnnualRate(Number(e.target.value))}
-                className="w-full accent-genie-600 cursor-pointer"
+                className="w-full accent-genie-600 cursor-pointer lg:hover:drop-shadow-[0_0_3px_var(--wg-route-range-hover-light)] motion-safe:lg:transition-[filter] forced-colors:drop-shadow-none"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Effective annual assumption, converted to a monthly rate. Not a forecast.
               </p>
             </div>
@@ -1775,7 +1835,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <div>
               <div className="flex justify-between text-xs font-semibold text-navy-900 mb-1.5">
                 <label htmlFor="planner-decline">Hypothetical market decline</label>
-                <span className="text-rose-700">−{declinePct}%</span>
+                <span className="text-rose-700 xl:rounded-[.3rem] xl:bg-surface-field xl:px-1.5 xl:font-semibold xl:tabular-nums xl:shadow-[inset_0_1px_2px_var(--wg-route-actual-readout-recess)] forced-colors:shadow-none">−{declinePct}%</span>
               </div>
               <input
                 id="planner-decline"
@@ -1785,100 +1845,75 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 step="5"
                 value={declinePct}
                 onChange={(e) => setDeclinePct(Number(e.target.value))}
-                className="w-full accent-rose-500 cursor-pointer"
+                className="w-full accent-rose-500 cursor-pointer lg:hover:drop-shadow-[0_0_3px_var(--wg-route-range-hover-light)] motion-safe:lg:transition-[filter] forced-colors:drop-shadow-none"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Applied once to the end value. Not a forecast or a path simulation.
               </p>
             </div>
           </div>
 
           {/* Planner results */}
-          <div className="lg:col-span-7 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200/80">
-            <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="wg-quiet min-w-0 xl:col-start-2 xl:row-start-2 xl:bg-transparent xl:px-1 xl:py-2">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 xl:grid-cols-3 gap-4">
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Hypothetical portfolio value after {formatMonths(plannerMonths)}
-                </div>
-                <div className="text-3xl sm:text-4xl font-extrabold text-navy-950 tracking-tight mt-1">
-                  {formatINR(projection.futureValue)}
-                </div>
-              </div>
-              <div
-                className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${
-                  projection.gain >= 0
-                    ? 'bg-genie-50 text-genie-800 border border-genie-200'
-                    : 'bg-rose-50 text-rose-800 border border-rose-200'
-                }`}
-              >
-                {projection.gain >= 0 ? (
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                ) : (
-                  <ArrowDownRight className="w-3.5 h-3.5" />
-                )}
-                {formatSignedINR(projection.gain)} hypothetical{' '}
-                {projection.gain >= 0 ? 'gain' : 'loss'}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 mt-5">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500">Total contributions</div>
+                <div className="text-xs tracking-normal text-slate-500">Total contributions</div>
                 <div className="text-sm font-bold text-navy-950">{formatINR(projection.totalContributions)}</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500">Assumed return</div>
+                <div className="text-xs tracking-normal text-slate-500">Assumed return</div>
                 <div className="text-sm font-bold text-navy-950">{annualRate}% p.a.</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500">Duration</div>
+                <div className="text-xs tracking-normal text-slate-500">Duration</div>
                 <div className="text-sm font-bold text-navy-950">{formatMonths(plannerMonths)}</div>
               </div>
             </div>
 
             <div className="mt-4">
-              <div className="w-full bg-slate-200 h-3 rounded-full overflow-hidden flex">
+              <div className="w-full bg-slate-200 h-3 rounded-full overflow-hidden flex lg:bg-surface-raised lg:shadow-[inset_0_1px_3px_var(--wg-route-portion-bar-recess)] forced-colors:shadow-none">
                 <div
-                  className="bg-navy-800 h-full"
+                  className="bg-data-secondary h-full lg:shadow-[inset_0_1px_0_var(--wg-route-portion-bar-reflection)] forced-colors:shadow-none"
                   style={{ width: `${principalPercentage}%` }}
                   title={`Contributions: ${principalPercentage}%`}
                 />
                 <div
-                  className="bg-genie-600 h-full"
+                  className="bg-data-positive h-full lg:shadow-[inset_0_1px_0_var(--wg-route-portion-bar-reflection)] forced-colors:shadow-none"
                   style={{ width: `${gainPercentage}%` }}
                   title={`Hypothetical gain: ${gainPercentage}%`}
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[10px] text-slate-500">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-navy-800" />
+                  <span className="w-2.5 h-2.5 rounded-sm bg-data-secondary" />
                   Contributions {principalPercentage}%
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-full bg-genie-600" />
+                  <span className="w-2.5 h-2.5 rounded-sm bg-data-positive" />
                   Hypothetical gain {gainPercentage}%
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-2">
+              <p className="text-xs text-slate-600 mt-2">
                 Contributions are assumed at the end of each month, so the first
                 contribution earns no return in month 1.
               </p>
             </div>
 
             <div className="mt-5 pt-4 border-t border-slate-200">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <div className="text-xs font-bold tracking-normal text-slate-500 mb-2">
                 Alternative return assumptions
               </div>
-              <div className="space-y-1.5">
+              <div className="wg-return-ledger space-y-1.5">
                 {returnScenarios.map((row) => {
                   const isSelected = row.annualReturnPct === annualRate;
                   return (
                     <div
                       key={row.annualReturnPct}
-                      className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-xs ${
+                      data-selected={isSelected ? "true" : undefined}
+                      className={`wg-return-row flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-xs ${
                         isSelected
-                          ? 'bg-white border border-genie-200 font-semibold text-navy-950'
-                          : 'bg-white/60 border border-slate-200/70 text-slate-600'
+                          ? 'bg-surface border border-genie-200 font-semibold text-navy-950'
+                          : 'bg-surface/60 border border-slate-200/70 text-slate-600'
                       }`}
                     >
                       <span className="shrink-0">{row.annualReturnPct}% p.a.</span>
@@ -1897,10 +1932,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             </div>
           </div>
         </div>
+        </div>
       </Card>
 
       {/* 4. Goal funding comparison */}
-      <Card className="border-slate-200">
+      <Card className="border-slate-200 xl:border-x-0 xl:border-b-0 xl:rounded-none xl:bg-transparent xl:px-0 xl:pt-5">
         <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
           <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
             <Target className="w-5 h-5" />
@@ -1915,7 +1951,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
         {!snapshot || !snapshot.targetAmount ? (
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <Info className="w-5 h-5 text-slate-400 shrink-0" />
+            <Info className="w-5 h-5 text-slate-600 shrink-0" />
             <p className="text-xs text-slate-600 flex-1">
               {snapshot
                 ? 'Your money check-up does not include a goal amount, so there is nothing to compare yet.'
@@ -1924,7 +1960,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate?.('assessment')}
-              className="inline-flex items-center gap-1.5 self-start sm:self-auto text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-navy-950 text-white hover:bg-navy-800"
+              className="inline-flex items-center gap-1.5 self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-lg bg-navy-950 text-white hover:bg-navy-800"
             >
               Add a goal
               <ArrowRight className="w-3 h-3" />
@@ -1980,11 +2016,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                     ? `Projected shortfall: ${formatINR(goalComparison.gap)}`
                     : `Goal covered with ${formatINR(goalComparison.surplus)} to spare`}
                 </p>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-xs text-slate-500">
                   {Math.round(goalComparison.coveragePct || 0)}% of target funded
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
                 {goalComparison.horizonSource === 'goal_timeline'
                   ? `This comparison uses your saved ${formatMonths(
                       goalComparison.monthsUsed
@@ -2002,7 +2038,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
       </Card>
 
       {/* 5. Hypothetical downside scenarios */}
-      <Card className="border-amber-200/80">
+      <Card className="border-rule xl:border-x-0 xl:border-b-0 xl:rounded-none xl:bg-transparent xl:px-0 xl:pt-5">
         <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
           <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
             <AlertCircle className="w-5 h-5" />
@@ -2019,9 +2055,10 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
         {projection.futureValue > 0 ? (
           <div className="space-y-4">
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-xs tabular-nums">
+                <caption className="sr-only">Illustrative losses at different market declines</caption>
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-200">
+                  <tr className="text-left text-xs tracking-normal text-slate-600 border-b border-slate-200">
                     <th className="py-2 pr-3 font-semibold">Decline</th>
                     <th className="py-2 pr-3 font-semibold">Value after decline</th>
                     <th className="py-2 pr-3 font-semibold">Loss vs projected</th>
@@ -2045,7 +2082,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                         <td className="py-2.5 pr-3 text-rose-700">
                           −{formatINR(row.loss)}
                         </td>
-                        <td className="py-2.5 text-[10px] uppercase tracking-wider text-slate-500">
+                        <td className="py-2.5 text-xs tracking-normal text-slate-500">
                           {isSelected ? 'Selected' : 'Illustrative'}
                         </td>
                       </tr>
@@ -2079,7 +2116,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
               </div>
             )}
 
-            <p className="text-[10px] text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               A real market decline could happen gradually, recover partially, or be
               deeper than the selected assumption. This table applies one decline to
               the end value only; it does not model volatility or a recovery path.
@@ -2097,7 +2134,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
         onClick={() => selectSection('guide')}
         className="lift pop-group flex w-full items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 text-left"
       >
-        <span className="icon-pop h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700">
+        <span className="icon-pop h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-indigo-700">
           <Compass className="m-auto h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">
@@ -2126,7 +2163,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
           <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
             <History className="w-4 h-4" />
           </div>
-          <h2 className="text-lg font-bold text-navy-950">Historical Performance Lab</h2>
+          <h2 className="text-2xl font-semibold text-ink">Historical Performance Lab</h2>
           <Badge variant="green" size="xs">Verified market data</Badge>
         </div>
         <p className="text-xs text-slate-600 mt-1 max-w-3xl leading-relaxed">
@@ -2154,7 +2191,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 </p>
               </div>
             </div>
-            <div className="text-right text-[11px] text-slate-400">
+            <div className="text-right text-xs text-slate-600">
               Coverage: {historicalMeta.coverage?.startDate} to {historicalMeta.coverage?.endDate} ({historicalMeta.count?.toLocaleString('en-IN')} sessions)
             </div>
           </div>
@@ -2162,21 +2199,21 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
           {/* Stats row */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4">
             <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Start Date & Level</div>
+              <div className="text-xs font-semibold tracking-normal text-slate-600 mb-0.5">Start Date & Level</div>
               <div className="text-xs font-bold text-navy-900">{triStats.first.date}</div>
               <div className="text-xs font-semibold text-slate-600">
                 {triStats.first.tri.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts
               </div>
             </div>
             <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">End Date & Level</div>
+              <div className="text-xs font-semibold tracking-normal text-slate-600 mb-0.5">End Date & Level</div>
               <div className="text-xs font-bold text-navy-900">{triStats.last.date}</div>
               <div className="text-xs font-semibold text-slate-600">
                 {triStats.last.tri.toLocaleString('en-IN', { maximumFractionDigits: 2 })} pts
               </div>
             </div>
             <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Total Absolute Change</div>
+              <div className="text-xs font-semibold tracking-normal text-slate-600 mb-0.5">Total Absolute Change</div>
               <div className={`text-xs font-bold ${triStats.change >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                 {triStats.change >= 0 ? '+' : ''}{triStats.changePercent}%
               </div>
@@ -2185,28 +2222,29 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
               </div>
             </div>
             <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Annualized (CAGR)</div>
+              <div className="text-xs font-semibold tracking-normal text-slate-600 mb-0.5">Annualized (CAGR)</div>
               <div className="text-xs font-bold text-navy-900">
                 {triStats.cagr ? `${triStats.cagr}% p.a.` : 'N/A'}
               </div>
               <div className="text-xs text-slate-500">over {triStats.yearsDiff} yrs</div>
             </div>
             <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 col-span-2 sm:col-span-1">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Active Observations</div>
+              <div className="text-xs font-semibold tracking-normal text-slate-600 mb-0.5">Active Observations</div>
               <div className="text-xs font-bold text-navy-900">{filteredData.length.toLocaleString('en-IN')}</div>
               <div className="text-xs text-slate-500">trading sessions</div>
             </div>
           </div>
 
           {/* Time range selector */}
-          <div className="flex items-center gap-1.5 mb-4">
+          <div className="flex flex-wrap items-center gap-1.5 mb-4">
             <span className="text-xs font-medium text-slate-500 mr-1">Time Horizon:</span>
             {TIME_RANGES.map((r) => (
               <button
                 key={r.label}
                 type="button"
                 onClick={() => setTimeRange(r.label)}
-                className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                aria-pressed={timeRange === r.label}
+                className={`wg-route-selector px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
                   timeRange === r.label
                     ? 'bg-genie-600 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2218,48 +2256,55 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
           </div>
 
           {/* Chart */}
-          <div className="w-full h-64 sm:h-80">
+          <p className="mb-2 text-xs text-slate-600">Nifty 50 total return index · points by trading date</p>
+          <div ref={triChartRef} className="wg-chart-panel wg-route-chart wg-route-data-reveal w-full h-64 lg:h-80 sm:h-80">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData} margin={{ top: 5, right: 5, left: 10, bottom: 5 }}>
                 <defs>
                   <linearGradient id="triGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#16a34a" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#16a34a" stopOpacity={0.01} />
+                    <stop offset="5%" stopColor="#8CD9C9" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#8CD9C9" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid vertical={false} stroke="#2B414E" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10, fill: '#94a3b8' }}
+                  tick={{ fontSize: 13, fill: '#B3C8D1' }}
                   tickLine={false}
-                  axisLine={{ stroke: '#e2e8f0' }}
+                  axisLine={{ stroke: '#2B414E' }}
                   interval="preserveStartEnd"
                   minTickGap={60}
                 />
                 <YAxis
                   dataKey="tri"
-                  tick={{ fontSize: 10, fill: '#94a3b8' }}
+                  tick={{ fontSize: 13, fill: '#B3C8D1' }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => Number(v).toLocaleString('en-IN', { notation: 'compact' })}
                   width={55}
                 />
-                <Tooltip content={<TRITooltip />} />
+                <Tooltip content={<TRITooltip />} isAnimationActive={desktopCharts ? false : undefined} />
                 <Area
                   type="monotone"
                   dataKey="tri"
-                  stroke="#16a34a"
+                  isAnimationActive={desktopCharts ? false : undefined}
+                  stroke="#8CD9C9"
                   strokeWidth={1.75}
                   fill="url(#triGradient)"
                   dot={false}
-                  activeDot={{ r: 4, fill: '#16a34a', stroke: '#fff', strokeWidth: 2 }}
+                  activeDot={{ r: 4, fill: '#8CD9C9', stroke: '#0B1520', strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
 
+          <ChartDataTable key={timeRange} rows={filteredData} caption="Nifty 50 total return index by trading date, for the selected range." columns={[
+            { label: 'Trading date', value: row => row.date },
+            { label: 'Index (points)', value: row => Number(row.tri).toLocaleString('en-IN', { maximumFractionDigits: 2 }) }
+          ]} />
+
           {/* Provenance Footer */}
-          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
               <span>
@@ -2278,8 +2323,8 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
           </div>
 
           {/* Educational Note */}
-          <div className="mt-3 p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-[11px] text-slate-500 leading-relaxed flex items-start gap-2">
-            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
+          <div className="mt-3 p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-500 leading-relaxed flex items-start gap-2">
+            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-600" />
             <span>
               <strong>TRI vs Price Index:</strong> A regular price index (like standard Nifty 50) measures stock price changes alone.
               The Total Returns Index (TRI) factors in all dividend payouts reinvested into the index. Indian mutual funds benchmark their performance strictly against TRI indices per SEBI regulations.
@@ -2290,7 +2335,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
       {/* Unconnected / Loading state for historical data */}
       {historicalStatus !== 'connected' && (
-        <Card className="border-slate-200 bg-white">
+        <Card className="border-slate-200 bg-surface">
           <div className="flex items-start gap-4 p-2">
             <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
               <Database className="w-5 h-5" />
@@ -2314,7 +2359,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
               {historicalStatus !== 'loading' && (
                 <div className="border-t border-slate-100 pt-3">
-                  <h4 className="text-xs font-bold text-navy-900 mb-2 uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-navy-900 mb-2 tracking-normal">
                     Official Primary Data Sources Registry
                   </h4>
                   {sources.length > 0 ? (
@@ -2322,13 +2367,13 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                       {sources.map((src) => (
                         <div key={src.id} className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-xs">
                           <div className="font-semibold text-navy-900">{src.name}</div>
-                          <div className="text-[11px] text-slate-500">{src.provider}</div>
-                          <div className="mt-1 text-[10px] text-amber-800 font-medium">{src.status}</div>
+                          <div className="text-xs text-slate-500">{src.provider}</div>
+                          <div className="mt-1 text-xs text-amber-800 font-medium">{src.status}</div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate-600">
                       Source registry unavailable{sourcesError ? `: ${sourcesError}` : '.'}
                     </p>
                   )}
@@ -2341,7 +2386,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
       {/* ─── Unified Historical SIP Simulator (Benchmark + Mutual Funds) ─── */}
       {instruments.length > 0 && (
-        <Card className={`${simAccent.border} shadow-sm bg-gradient-to-b from-white to-slate-50/60`}>
+        <Card className="bg-surface border-rule">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2 mb-5">
             <div className="flex items-center gap-2.5">
               <div className={`w-9 h-9 rounded-xl ${simAccent.bg} ${simAccent.text} flex items-center justify-center`}>
@@ -2357,7 +2402,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                 </p>
               </div>
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-xs text-slate-600">
               {instruments.length} verified instrument{instruments.length === 1 ? '' : 's'} connected
             </span>
           </div>
@@ -2367,7 +2412,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold text-navy-900">Choose a verified instrument</label>
               {mutualFunds.status === 'connected' && (
-                <span className="text-[10px] text-emerald-700 font-medium">AMFI scheme identities verified</span>
+                <span className="text-xs text-emerald-700 font-medium">AMFI scheme identities verified</span>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -2379,29 +2424,29 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                     key={instrument.id}
                     type="button"
                     onClick={() => setSelectedInstrumentId(instrument.id)}
-                    className={`text-left p-3 rounded-xl border transition-all ${
+                    className={`text-left p-3 rounded-xl border transition-colors ${
                       active
                         ? 'border-transparent bg-navy-950 text-white shadow-md'
-                        : 'bg-white border-slate-200 text-navy-950 hover:border-slate-300'
+                        : 'bg-surface border-slate-200 text-navy-950 hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold">{instrument.label}</span>
                       <span
-                        className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                          active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'
+                        className={`text-xs font-bold tracking-normal px-1.5 py-0.5 rounded ${
+                          active ? 'bg-tint/15 text-white' : 'bg-slate-100 text-slate-500'
                         }`}
                       >
                         {isBenchmark ? 'TRI' : 'NAV'}
                       </span>
                     </div>
-                    <div className={`text-[11px] mt-1 ${active ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <div className={`text-xs mt-1 ${active ? 'text-slate-300' : 'text-slate-500'}`}>
                       {isBenchmark ? 'Index benchmark' : `${instrument.plan} plan · ${instrument.option}`}
                     </div>
-                    <div className={`text-[10px] mt-1 ${active ? 'text-slate-400' : 'text-slate-400'}`}>
+                    <div className={`text-xs mt-1 ${active ? 'text-slate-600' : 'text-slate-600'}`}>
                       {instrument.provider}
                     </div>
-                    <div className={`text-[10px] mt-1.5 font-medium ${active ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <div className={`text-xs mt-1.5 font-medium ${active ? 'text-slate-300' : 'text-slate-500'}`}>
                       {instrument.coverage.startDate} → {instrument.coverage.endDate}
                     </div>
                   </button>
@@ -2410,10 +2455,10 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             </div>
 
             {mutualFunds.status === 'loading' && (
-              <p className="mt-2 text-[11px] text-slate-400">Loading verified AMFI mutual fund schemes…</p>
+              <p className="mt-2 text-xs text-slate-600">Loading verified AMFI mutual fund schemes…</p>
             )}
             {mutualFunds.status !== 'connected' && mutualFunds.status !== 'loading' && (
-              <div className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2">
+              <div className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
                   Mutual fund schemes are unavailable: {mutualFunds.message || 'verified AMFI data is not connected.'}
@@ -2425,7 +2470,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
           {/* Selected instrument identity */}
           {selectedInstrument && (
             <div className={`mb-5 p-3 rounded-xl border ${simAccent.border} ${simAccent.bg} flex flex-col sm:flex-row sm:items-center gap-3`}>
-              <div className={`w-8 h-8 rounded-lg bg-white ${simAccent.text} flex items-center justify-center shrink-0 border ${simAccent.border}`}>
+              <div className={`w-8 h-8 rounded-lg bg-surface ${simAccent.text} flex items-center justify-center shrink-0 border ${simAccent.border}`}>
                 {selectedInstrument.kind === 'benchmark' ? <Activity className="w-4 h-4" /> : <Layers className="w-4 h-4" />}
               </div>
               <div className="flex-1 min-w-0">
@@ -2435,14 +2480,14 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                     {selectedInstrument.kind === 'benchmark' ? 'Benchmark index' : 'Mutual fund'}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {selectedInstrument.provider}
                   {selectedInstrument.schemeCode ? ` · Scheme ${selectedInstrument.schemeCode}` : ''}
                   {selectedInstrument.isin ? ` · ISIN ${selectedInstrument.isin}` : ''}
                   {selectedInstrument.plan ? ` · ${selectedInstrument.plan} / ${selectedInstrument.option}` : ''}
                 </p>
               </div>
-              <div className="text-left sm:text-right text-[10px] text-slate-500 shrink-0">
+              <div className="text-left sm:text-right text-xs text-slate-500 shrink-0">
                 <div className="font-semibold text-slate-700">
                   {selectedInstrument.coverage.count.toLocaleString('en-IN')} observations
                 </div>
@@ -2452,11 +2497,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
           )}
 
           {/* Historical simulation disclaimer */}
-          <div className={`mb-6 p-3 rounded-xl border ${simAccent.border} bg-white/80 text-xs text-slate-700 flex items-start gap-2.5`}>
+          <div className={`mb-6 p-3 rounded-xl border ${simAccent.border} bg-surface/80 text-xs text-slate-700 flex items-start gap-2.5`}>
             <AlertCircle className={`w-4 h-4 ${simAccent.text} shrink-0 mt-0.5`} />
             <div>
-              <p className="font-semibold text-navy-950">Historical Back-test — Not a Future Prediction</p>
-              <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+              <p className="font-semibold text-navy-950">Historical Back-test: Not a Future Prediction</p>
+              <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
                 {selectedInstrument?.kind === 'benchmark'
                   ? 'This simulation shows what would have happened if a fixed amount was invested monthly in the Nifty 50 TRI over the selected past period. The index itself is not directly investable.'
                   : 'This simulation uses actual published AMFI NAV observations for the selected mutual fund scheme. Fund NAVs already reflect recurring fund expenses, but results exclude exit loads, taxes and transaction costs.'}
@@ -2472,7 +2517,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                   Monthly Contribution
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-600">₹</span>
                   <input
                     id="sim-monthly"
                     type="number"
@@ -2481,7 +2526,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                     step="500"
                     value={simMonthly}
                     onChange={(e) => setSimMonthly(Number(e.target.value))}
-                    className="w-full pl-7 pr-3 py-2 text-sm font-bold text-navy-950 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    className="w-full pl-7 pr-3 py-2 text-sm font-bold text-navy-950 bg-surface border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-300"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-2">
@@ -2490,7 +2535,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                       key={amt}
                       type="button"
                       onClick={() => setSimMonthly(amt)}
-                      className={`px-2.5 py-1 text-[11px] rounded-lg font-medium transition-colors ${
+                      className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                         simMonthly === amt
                           ? `${simAccent.button} text-white`
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2505,11 +2550,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold text-navy-900">Historical date range</label>
-                  <span className="text-[10px] text-slate-400">Actual valuation date is shown after simulation</span>
+                  <span className="text-xs text-slate-600">Actual valuation date is shown after simulation</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <label className="block">
-                    <span className="block text-[10px] font-medium text-slate-500 mb-1">Start date</span>
+                    <span className="block text-xs font-medium text-slate-500 mb-1">Start date</span>
                     <input
                       type="date"
                       min={selectedCoverageStart || undefined}
@@ -2519,11 +2564,11 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                         setSimStartDate(e.target.value);
                         setSimPreset(null);
                       }}
-                      className="w-full px-2.5 py-2 text-xs text-navy-950 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-300"
+                      className="w-full px-2.5 py-2 text-xs text-navy-950 bg-surface border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-300"
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-[10px] font-medium text-slate-500 mb-1">End date</span>
+                    <span className="block text-xs font-medium text-slate-500 mb-1">End date</span>
                     <input
                       type="date"
                       min={simStartDate || selectedCoverageStart || undefined}
@@ -2533,7 +2578,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                         setSimEndDate(e.target.value);
                         setSimPreset(null);
                       }}
-                      className="w-full px-2.5 py-2 text-xs text-navy-950 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-300"
+                      className="w-full px-2.5 py-2 text-xs text-navy-950 bg-surface border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-300"
                     />
                   </label>
                 </div>
@@ -2543,10 +2588,10 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                       key={preset.id}
                       type="button"
                       onClick={() => applyPreset(preset)}
-                      className={`px-2 py-1.5 text-[10px] font-semibold rounded-lg border transition-colors ${
+                      className={`px-2 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
                         simPreset === preset.id
                           ? 'bg-navy-950 text-white border-navy-950'
-                          : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                          : 'bg-surface text-slate-600 border-slate-200 hover:border-slate-300'
                       }`}
                     >
                       {preset.label}
@@ -2554,55 +2599,55 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                   ))}
                 </div>
                 {selectedCoverageStart && selectedCoverageEnd && (
-                  <p className="mt-2 text-[10px] text-slate-400">
+                  <p className="mt-2 text-xs text-slate-600">
                     Supported range: {selectedCoverageStart} to {selectedCoverageEnd}. Dates outside verified coverage are rejected.
                   </p>
                 )}
               </div>
 
               {simFormError && (
-                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[11px] text-red-700 flex items-start gap-2">
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>{simFormError}</span>
                 </div>
               )}
 
               {simError && (
-                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[11px] text-red-700 flex items-start gap-2">
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>{simError}</span>
                 </div>
               )}
 
               {simLoading && (
-                <div className="p-3 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-500 flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-surface border border-slate-200 text-xs text-slate-500 flex items-center gap-2">
                   <span className="w-3.5 h-3.5 rounded-full border-2 border-slate-300 border-t-slate-600 animate-spin" />
                   Running deterministic back-test across verified observations…
                 </div>
               )}
 
               {simResult && !simLoading && (
-                <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-xs space-y-3">
+                <div className="p-4 bg-surface rounded-xl border border-slate-200 shadow-xs space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="text-xs font-bold tracking-normal text-slate-600">
                       Historical Outcome
                     </div>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-xs text-slate-600">
                       {simResult.startDate} → {simResult.endDate}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Capital Invested</div>
+                      <div className="text-xs text-slate-500">Capital invested</div>
                       <div className="text-base font-bold text-navy-950">{formatINR(simResult.totalInvested)}</div>
-                      <div className="text-[10px] text-slate-400">{simResult.installmentsCount} monthly SIPs</div>
+                      <div className="text-xs text-slate-600">{simResult.installmentsCount} monthly SIPs</div>
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Final Portfolio Value</div>
+                      <div className="text-xs text-slate-500">Final portfolio value</div>
                       <div className={`text-base font-bold ${simAccent.text}`}>{formatINR(simResult.portfolioValue)}</div>
-                      <div className={`text-[10px] font-semibold ${simResult.totalGain >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      <div className={`text-xs font-semibold ${simResult.totalGain >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                         {formatSignedINR(simResult.totalGain)} ({simResult.absoluteReturnPct >= 0 ? '+' : ''}{simResult.absoluteReturnPct}%)
                       </div>
                     </div>
@@ -2610,16 +2655,16 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
                   <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-3">
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Annualized Return (XIRR)</div>
+                      <div className="text-xs text-slate-500">Annualized return (XIRR)</div>
                       <div className="text-sm font-extrabold text-navy-900">
                         {simResult.annualizedReturnXIRR != null ? `${simResult.annualizedReturnXIRR}% p.a.` : 'N/A'}
                       </div>
-                      <div className="text-[10px] text-slate-400">actual dated cash flows</div>
+                      <div className="text-xs text-slate-600">actual dated cash flows</div>
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">
-                        {simResult.instrumentType === 'benchmark' ? 'Buy-and-Hold Index CAGR' : 'NAV Change Over Period'}
+                      <div className="text-xs text-slate-500">
+                        {simResult.instrumentType === 'benchmark' ? 'Buy-and-hold index CAGR' : 'NAV change over period'}
                       </div>
                       <div className="text-sm font-bold text-slate-700">
                         {simResult.instrumentType === 'benchmark'
@@ -2628,7 +2673,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                             : 'N/A'
                           : `${simResult.navChangePct >= 0 ? '+' : ''}${simResult.navChangePct}%`}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-xs text-slate-600">
                         {simResult.instrumentType === 'benchmark' ? 'lumpsum reference' : 'first to final NAV'}
                       </div>
                     </div>
@@ -2636,33 +2681,33 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
                   <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-3">
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Units Accumulated</div>
+                      <div className="text-xs text-slate-500">Units accumulated</div>
                       <div className="text-xs font-bold text-navy-900">
                         {Number(simResult.unitsAccumulated || 0).toLocaleString('en-IN', { maximumFractionDigits: 4 })}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-xs text-slate-600">
                         {simResult.instrumentType === 'benchmark' ? 'index units' : 'fund units'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-slate-500 uppercase">Observations Used</div>
+                      <div className="text-xs text-slate-500">Observations used</div>
                       <div className="text-xs font-bold text-navy-900">
                         {Number(simResult.observationsInRange || 0).toLocaleString('en-IN')}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-xs text-slate-600">
                         requested {simResult.requestedStartDate} → {simResult.requestedEndDate}
                       </div>
                     </div>
                   </div>
 
                   {simResult.skippedContributionMonths?.length > 0 && (
-                    <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
                       No eligible observation existed in {simResult.skippedContributionMonths.length} month(s), so those
                       contributions were skipped: {simResult.skippedContributionMonths.join(', ')}.
                     </p>
                   )}
                   {simResult.annualizedReturnXIRR == null && (
-                    <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
                       {simResult.annualizedReturnNote || 'XIRR could not be computed for this cash-flow set.'}
                     </p>
                   )}
@@ -2671,52 +2716,53 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
             </div>
 
             {/* Simulation Growth Chart */}
-            <div className="lg:col-span-7 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div className="lg:col-span-7 bg-surface p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="text-xs font-bold text-navy-950">
                     Historical Portfolio Progression vs Capital Invested
                   </div>
                   {simResult && (
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       {simResult.startDate} → {simResult.endDate}
                     </span>
                   )}
                 </div>
 
                 {simLoading ? (
-                  <div className="h-64 flex items-center justify-center text-xs text-slate-400">
+                  <div className="h-64 flex items-center justify-center text-xs text-slate-600">
                     Computing deterministic back-test across verified observations…
                   </div>
                 ) : simulationChartData.length > 0 ? (
-                  <div className="w-full h-64">
+                  <div className="wg-chart-panel wg-route-chart wg-route-data-reveal w-full h-64 lg:h-80">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={simulationChartData} margin={{ top: 5, right: 5, left: 10, bottom: 5 }}>
                         <defs>
                           <linearGradient id="simValGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={simAccent.stroke} stopOpacity={0.2} />
+                            <stop offset="5%" stopColor={simAccent.stroke} stopOpacity={0.1} />
                             <stop offset="95%" stopColor={simAccent.stroke} stopOpacity={0.01} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                        <CartesianGrid vertical={false} stroke="#2B414E" />
                         <XAxis
                           dataKey="date"
-                          tick={{ fontSize: 9, fill: '#94a3b8' }}
+                          tick={{ fontSize: 13, fill: '#B3C8D1' }}
                           tickLine={false}
                           interval="preserveStartEnd"
                           minTickGap={40}
                         />
                         <YAxis
-                          tick={{ fontSize: 9, fill: '#94a3b8' }}
+                          tick={{ fontSize: 13, fill: '#B3C8D1' }}
                           tickLine={false}
                           axisLine={false}
                           tickFormatter={(v) => formatINR(v)}
                           width={70}
                         />
-                        <Tooltip content={<SimulationTooltip />} />
+                        <Tooltip content={<SimulationTooltip />} isAnimationActive={desktopCharts ? false : undefined} />
                         <Area
                           type="monotone"
                           dataKey="portfolioValue"
+                          isAnimationActive={desktopCharts ? false : undefined}
                           name="Portfolio Value"
                           stroke={simAccent.stroke}
                           strokeWidth={2}
@@ -2726,8 +2772,9 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                         <Line
                           type="monotone"
                           dataKey="totalInvested"
+                          isAnimationActive={desktopCharts ? false : undefined}
                           name="Capital Invested"
-                          stroke="#94a3b8"
+                          stroke="#8CA2C1"
                           strokeWidth={1.5}
                           strokeDasharray="4 4"
                           dot={false}
@@ -2736,13 +2783,19 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                     </ResponsiveContainer>
                   </div>
                 ) : (
-                  <div className="h-64 flex items-center justify-center text-xs text-slate-400">
+                  <div className="h-64 flex items-center justify-center text-xs text-slate-600">
                     {simFormError || simError ? 'Fix the highlighted issue to run the simulation.' : 'No simulation data available for this range.'}
                   </div>
                 )}
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed space-y-1.5">
+              {!simLoading && <ChartDataTable rows={simulationChartData} caption="Plotted historical SIP values in rupees by date." columns={[
+                { label: 'Date', value: row => row.date },
+                { label: 'Capital invested (₹)', value: row => formatINR(row.totalInvested) },
+                { label: 'Portfolio value (₹)', value: row => formatINR(row.portfolioValue) }
+              ]} />}
+
+              <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed space-y-1.5">
                 <p>
                   <strong>Documented methodology:</strong>{' '}
                   {simResult?.calculationMethod ||
@@ -2755,7 +2808,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                   </p>
                 )}
                 {simResult?.disclaimer && (
-                  <p className="text-[10px] text-slate-400">{simResult.disclaimer}</p>
+                  <p className="text-xs text-slate-600">{simResult.disclaimer}</p>
                 )}
               </div>
             </div>
@@ -2763,7 +2816,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
 
           {/* Source identity and provenance */}
           {selectedInstrument && (
-            <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-start justify-between gap-3 text-[10px] text-slate-500">
+            <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-start justify-between gap-3 text-xs text-slate-500">
               <div className="flex items-start gap-2 min-w-0">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                 <div className="min-w-0 space-y-0.5">
@@ -2775,7 +2828,7 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
                       : ''}
                   </p>
                   {selectedInstrument.rawSha256 && (
-                    <p className="font-mono break-all text-[9px] text-slate-400">
+                    <p className="font-mono break-all text-xs text-slate-600">
                       SHA-256 {selectedInstrument.rawSha256}
                     </p>
                   )}
@@ -2805,22 +2858,22 @@ export default function ExploreInvestmentsPage({ onNavigate }) {
       {/* 7. Educational disclaimer and assumptions */}
       <Card className="border-slate-200 bg-slate-50">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-surface border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
             <Info className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-navy-950">Educational disclaimer and assumptions</h2>
-            <ul className="mt-2 space-y-1.5 text-[11px] text-slate-600 leading-relaxed list-disc pl-4">
+            <ul className="mt-2 space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
               <li>
                 <strong>Projection formula:</strong>{' '}
-                <code className="bg-white px-1 py-0.5 rounded border border-slate-200">
+                <code className="bg-surface px-1 py-0.5 rounded border border-slate-200">
                   FV = C x (((1 + r)^n - 1) / r)
                 </code>{' '}
-                when r is not zero, and <code className="bg-white px-1 py-0.5 rounded border border-slate-200">FV = C x n</code> when r is zero.
+                when r is not zero, and <code className="bg-surface px-1 py-0.5 rounded border border-slate-200">FV = C x n</code> when r is zero.
               </li>
               <li>
                 <strong>Monthly rate:</strong>{' '}
-                <code className="bg-white px-1 py-0.5 rounded border border-slate-200">r = (1 + annualReturn)^(1/12) - 1</code>, where the annual return is an effective annual assumption, not a guarantee.
+                <code className="bg-surface px-1 py-0.5 rounded border border-slate-200">r = (1 + annualReturn)^(1/12) - 1</code>, where the annual return is an effective annual assumption, not a guarantee.
               </li>
               <li>
                 <strong>Contribution timing:</strong> C is invested at the end of each month (ordinary annuity). The first contribution earns no return in month 1 and the last earns no return in month n.

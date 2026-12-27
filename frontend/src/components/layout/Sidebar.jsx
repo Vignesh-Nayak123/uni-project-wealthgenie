@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import LedgerMark from './LedgerMark';
+import './shell-material-tokens.css';
+import './sidebar-material.css';
+import { clearShellOptic, moveShellOptic, leaveShellOptic } from './shell-optics';
 import {
   LayoutDashboard,
   BookOpen,
-  Sparkles,
   Wallet,
   TrendingUp,
   Target,
-  ShieldCheck,
   X,
   ClipboardCheck,
   User,
@@ -55,6 +57,95 @@ export default function Sidebar({
   onCloseMobile,
 }) {
   const { goals } = useUserData();
+  const drawerRef = useRef(null);
+  const desktopAsideRef = useRef(null);
+  const closeRef = useRef(onCloseMobile);
+  closeRef.current = onCloseMobile;
+
+  useEffect(() => {
+    if (!mobileOpen || !drawerRef.current) return undefined;
+    const opener = document.activeElement;
+    const dialog = drawerRef.current;
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const dismissOnResize = () => { if (desktop.matches) closeRef.current?.(); };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusables = () => [...dialog.querySelectorAll('button:not(:disabled), a[href]')];
+    dialog.querySelector('[aria-label="Close menu"]')?.focus();
+    const onKey = (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); closeRef.current?.(); }
+      if (event.key !== 'Tab') return;
+      const controls = focusables(), first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    dialog.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', dismissOnResize);
+    return () => {
+      dialog.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', dismissOnResize);
+      document.body.style.overflow = previousOverflow;
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [mobileOpen]);
+
+  // The desktop rail has one shared visual spine. It follows the exact
+  // rectangle of the existing static current-page marker: no route geometry,
+  // focus, aria-current or click handlers are simulated. A static marker remains
+  // the fallback for mobile, system colors, and unavailable measurements.
+  useLayoutEffect(() => {
+    const nav = desktopAsideRef.current?.querySelector('nav[aria-label="Main navigation"]');
+    const marker = nav?.querySelector('[data-wgp-fluid-indicator]');
+    if (!nav || !marker || typeof window.matchMedia !== 'function') return undefined;
+    // Route changes retire any pointer reflection from the previous active row.
+    nav.querySelectorAll('button').forEach(clearShellOptic);
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const forced = window.matchMedia('(forced-colors: active)');
+    let firstPaintFrame;
+    const clearReady = () => { delete nav.dataset.wgpFluidReady; };
+    const measure = () => {
+      if (!desktop.matches || forced.matches) { clearReady(); return; }
+      const activeLine = nav.querySelector('[aria-current="page"] .wg-active-spine');
+      if (!activeLine) { clearReady(); return; }
+      const host = nav.getBoundingClientRect();
+      const line = activeLine.getBoundingClientRect();
+      if (!host.width || !line.width || !line.height) { clearReady(); return; }
+      const first = nav.dataset.wgpFluidReady !== 'true';
+      if (first) marker.style.transition = 'none';
+      const x = Math.round((line.left - host.left + nav.scrollLeft - nav.clientLeft) * 100) / 100;
+      const y = Math.round((line.top - host.top + nav.scrollTop - nav.clientTop) * 100) / 100;
+      const transform = `translate3d(${x}px, ${y}px, 0)`;
+      const height = `${line.height}px`;
+      const width = `${line.width}px`;
+      if (marker.style.transform !== transform) marker.style.transform = transform;
+      if (marker.style.height !== height) marker.style.height = height;
+      if (marker.style.width !== width) marker.style.width = width;
+      nav.dataset.wgpFluidReady = 'true';
+      if (first) {
+        if (firstPaintFrame !== undefined) cancelAnimationFrame(firstPaintFrame);
+        firstPaintFrame = requestAnimationFrame(() => {
+          marker.style.removeProperty('transition');
+          firstPaintFrame = undefined;
+        });
+      }
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(nav);
+    nav.querySelectorAll('button').forEach(button => observer?.observe(button));
+    window.addEventListener('resize', measure, { passive: true });
+    desktop.addEventListener?.('change', measure);
+    forced.addEventListener?.('change', measure);
+    return () => {
+      observer?.disconnect();
+      nav.querySelectorAll('button').forEach(clearShellOptic);
+      window.removeEventListener('resize', measure);
+      desktop.removeEventListener?.('change', measure);
+      forced.removeEventListener?.('change', measure);
+      if (firstPaintFrame !== undefined) cancelAnimationFrame(firstPaintFrame);
+      marker.style.removeProperty('transition');
+    };
+  }, [activeTab]);
 
   const hintFor = (item) =>
     item.id === 'goals' ? (goals.length > 0 ? `${goals.length}` : null) : item.hint;
@@ -65,26 +156,20 @@ export default function Sidebar({
   };
 
   const NavContent = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200">
+    <div className="wg-sidebar-material wg-precision-rail flex min-h-0 flex-col h-full bg-surface-rail text-ink border-r border-rule xl:border-r-surface-line">
       {/* Brand Header */}
-      <div className="flex items-center justify-between px-5 py-5 border-b border-slate-100">
+      <div className="wg-rail-brand flex items-center justify-between px-4 py-5 border-b border-rule">
         <button
           type="button"
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-3 rounded-lg text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500"
-          aria-label="WealthGenie home"
+          className="flex items-center gap-3 rounded-lg text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500 xl:gap-2.5"
         >
-          <div className="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-subtle group-hover:bg-navy-800 transition-colors">
-            <Sparkles className="w-5 h-5 text-genie-400" aria-hidden="true" />
-          </div>
+          <span className="wg-brand-jewel contents xl:grid xl:h-9 xl:w-9 xl:shrink-0 xl:place-items-center" aria-hidden="true"><LedgerMark className="h-8 w-8 shrink-0 text-action xl:h-7 xl:w-7" /></span>
           <div>
-            <span className="block font-bold text-lg leading-tight text-navy-950 tracking-tight">
-              WealthGenie
-            </span>
-            <span className="block text-[11px] font-medium text-slate-500">
-              Money made simple
-            </span>
+            <span className="block whitespace-nowrap text-lg font-semibold leading-tight tracking-tight text-ink">WealthGenie</span>
+            <span className="block text-xs text-slate-300">Personal finance workbook</span>
           </div>
+          <span className="sr-only"> Home</span>
         </button>
 
         {/* Mobile close button */}
@@ -92,7 +177,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="md:hidden text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"
+            className="md:hidden min-h-11 min-w-11 grid place-items-center text-white hover:bg-tint/10"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
@@ -101,10 +186,11 @@ export default function Sidebar({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto" aria-label="Main navigation">
+      <nav className="min-h-0 flex-1 px-2.5 py-4 space-y-5 overflow-y-auto" aria-label="Main navigation">
+        <span data-wgp-fluid-indicator="" aria-hidden="true" className="wgp-fluid-indicator" hidden />
         {NAV_SECTIONS.map((section) => (
-          <div key={section.title}>
-            <div className="px-3 pb-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+          <div key={section.title} className="wg-rail-group">
+            <div className="wg-rail-group-title px-3 pb-1.5 text-xs font-semibold text-slate-300 tracking-normal">
               {section.title}
             </div>
             <div className="space-y-0.5">
@@ -118,31 +204,37 @@ export default function Sidebar({
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`pop-group press relative w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500 ${
+                    onPointerEnter={isActive ? moveShellOptic : undefined}
+                    onPointerMove={isActive ? moveShellOptic : undefined}
+                    onPointerLeave={leaveShellOptic}
+                    className={`wg-nav-item relative w-full min-h-11 flex items-center justify-between gap-2 px-2.5 py-2 rounded-control text-left text-sm transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500 ${
                       isActive
-                        ? 'bg-genie-50 text-genie-900 font-semibold'
-                        : 'font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-50'
+                        ? 'bg-surface-raised text-action font-semibold'
+                        : 'font-medium text-slate-200 hover:text-ink hover:bg-surface-raised'
                     }`}
                   >
                     {isActive && (
                       <span
-                        className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-genie-600"
+                        className="wg-active-spine absolute left-0 inset-y-2 w-0.5 rounded-sm bg-action"
                         aria-hidden="true"
                       />
                     )}
-                    <span className="flex items-center gap-3">
-                      <span className="icon-pop">
-                        <Icon
-                          className={`w-4 h-4 transition-colors ${
-                            isActive ? 'text-genie-700' : 'text-slate-400 group-hover:text-genie-700'
-                          }`}
-                          aria-hidden="true"
-                        />
+                    <span className={`flex min-w-0 gap-2.5 ${item.id === 'paper' ? 'items-start' : 'items-center'}`}>
+                      <Icon
+                        className={`wg-rail-icon w-4 h-4 shrink-0 transition-colors ${item.id === 'paper' ? 'mt-1' : ''} ${
+                          isActive ? 'text-action' : 'text-slate-300 group-hover:text-white'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0">
+                        <span className="block leading-snug">{item.label}</span>
+                        {item.id === 'paper' && hint && (
+                          <span className="mt-0.5 block whitespace-nowrap text-xs font-medium leading-snug text-muted">{hint}</span>
+                        )}
                       </span>
-                      <span>{item.label}</span>
                     </span>
-                    {hint && (
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                    {item.id !== 'paper' && hint && (
+                      <span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-slate-300">
                         {hint}
                       </span>
                     )}
@@ -155,10 +247,9 @@ export default function Sidebar({
       </nav>
 
       {/* Trust note */}
-      <div className="p-4 border-t border-slate-100">
-        <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3">
-          <ShieldCheck className="mt-0.5 w-4 h-4 shrink-0 text-genie-600" aria-hidden="true" />
-          <p className="text-[11px] leading-relaxed text-slate-600">
+      <div className="wg-rail-trust px-4 py-4 border-t border-rule">
+        <div className="max-w-[31ch]">
+          <p className="text-xs leading-relaxed text-slate-300">
             Your numbers are private to your account. WealthGenie never moves real money.
           </p>
         </div>
@@ -169,21 +260,21 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 z-30">
+      <aside ref={desktopAsideRef} className="hidden md:flex md:w-56 md:flex-col md:fixed md:inset-y-0 z-30 xl:inset-y-3 xl:left-3">
         {NavContent}
       </aside>
 
       {/* Mobile Drawer (Slide-over) */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div ref={drawerRef} id="mobile-navigation" className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-navy-950/40 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-overlay/70 transition-opacity"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
           {/* Sidebar Drawer */}
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white h-full shadow-elevated">
+          <div className="relative flex flex-col w-[min(20rem,90vw)] h-full bg-surface-rail shadow-elevated">
             {NavContent}
           </div>
         </div>

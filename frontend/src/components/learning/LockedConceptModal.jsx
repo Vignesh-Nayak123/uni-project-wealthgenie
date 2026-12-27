@@ -28,8 +28,8 @@ export default function LockedConceptModal({
       maxWidth="max-w-lg"
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-400 ring-1 ring-slate-200">
+        <div className="flex items-start gap-3 rounded-panel border border-slate-200 bg-slate-50 p-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-slate-400 ring-1 ring-slate-200">
             <Lock className="h-4 w-4" />
           </span>
           <div>
@@ -57,15 +57,15 @@ export default function LockedConceptModal({
                 type="button"
                 disabled={!isReady}
                 onClick={() => onSelectPrerequisite(prerequisite)}
-                className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors ${
+                className={`flex w-full items-center justify-between gap-3 rounded-panel border p-3 text-left transition-colors ${
                   isReady
                     ? 'border-genie-200 bg-genie-50/60 hover:border-genie-300 hover:bg-genie-50'
-                    : 'cursor-not-allowed border-slate-200 bg-white opacity-75'
+                    : 'cursor-not-allowed border-slate-200 bg-surface opacity-75'
                 }`}
               >
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-navy-950">{prerequisite.title}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {isReady
                       ? 'Ready to start now'
                       : prerequisiteMissing.length > 0
@@ -74,7 +74,7 @@ export default function LockedConceptModal({
                   </p>
                 </div>
                 {isReady ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-genie-700">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-genie-700">
                     Open
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -86,11 +86,10 @@ export default function LockedConceptModal({
           })}
         </div>
 
-        <div className="flex items-start gap-2 rounded-lg border border-genie-200 bg-genie-50/60 p-3 text-[11px] leading-relaxed text-genie-900">
+        <div className="flex items-start gap-2 rounded-lg border border-genie-200 bg-genie-50/60 p-3 text-xs leading-relaxed text-genie-900">
           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-genie-700" />
           <p>
-            Your progress is stored in this browser only. Completed concepts stay completed until
-            you explicitly reset the roadmap.
+            Completed lessons stay marked on the roadmap until you reset your progress.
           </p>
         </div>
       </div>

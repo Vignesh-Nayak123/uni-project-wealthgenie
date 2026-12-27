@@ -4,114 +4,462 @@
 
 @layer base {
   :root {
-    --canvas-bg: #F8F9FA;
-    --navy-primary: #0F172A;
-    --emerald-accent: #059669;
-  }
+    --canvas-bg: theme('colors.paper');
+    --navy-primary: theme('colors.ink');
+    --emerald-accent: theme('colors.genie.600');
+    --wg-surface: theme('colors.canvas.card');
+    --wg-muted: theme('colors.muted');
+    --wg-rule: theme('colors.rule');
+    --wg-field-line: #687f92;
+    --wg-warning: #f3deb5;
+    --wg-warning-bg: #302820;
+    --wg-error: #ffc5c2;
+    --wg-error-bg: #31252e;
+    --wg-ease: cubic-bezier(.2,.7,.2,1);
+    /* Canonical typography and material paint roles. Keep these distinct
+       from financial semantics and the Tailwind desktop RGB fallbacks. */
+    --wg-font-body: theme('fontFamily.sans');
+    --wg-font-editorial: theme('fontFamily.editorial');
+    --wg-focus-accent: theme('colors.action.DEFAULT');
+    --wg-warning-edge: theme('colors.data.gold');
+    --wg-shadow-rgb: 0 0 0;
+    --wg-highlight-rgb: 255 255 255;
+    --wg-legacy-chrome-rgb: 16 30 43;
+    --wg-legacy-focal-face: linear-gradient(125deg, #203B49 0%, #172C38 60%, #152632 100%);
+    --wg-legacy-focal-edge: #456472;
+    --wg-legacy-focal-rim: #7596A2;
+    --wg-material-obsidian-canvas-rgb: 8 10 13;
+    --wg-material-obsidian-rail-rgb: 17 19 22;
+    --wg-material-obsidian-raised-rgb: 29 32 35;
+    --wg-material-obsidian-line-rgb: 48 54 58;
+    /* Architectural chiaroscuro: one upper-left key, graphite falloff,
+       quiet darker counter-plane, no bright stripes or moving backgrounds.
+       The existing five gradient layers remain compatible with the grain tile. */
+    --wg-ambient-layers:
+        radial-gradient(ellipse at 38% 25%, transparent 44%, rgb(var(--wg-shadow-rgb) / .21) 100%),
+        radial-gradient(ellipse 680px 310px at 13% -80px, #283034 0%, #192024 34%, transparent 89%),
+        radial-gradient(ellipse 44vw 590px at 10% 37%, #161c1f 0%, transparent 83%),
+        radial-gradient(ellipse 58vw 850px at 94% 92%, #13181a 0%, #0f1315 42%, transparent 90%),
+        linear-gradient(151deg, #101416 0%, #0b0e10 35%, rgb(var(--wg-material-obsidian-canvas-rgb) / 1) 100%);
+    /* The opaque instrument face gets one bounded light crest and one
+       receding matte plane. A separate thin rim owns the specular response:
+       transparent effects never sit over the authoritative monetary text. */
+    --wg-desktop-focal-face:
+        radial-gradient(ellipse 520px 110px at 8% -24px, #384146 0%, #2a3134 38%, transparent 92%),
+        linear-gradient(143deg, #262d30 0%, #1b2022 47%, #111517 100%);
+    --wg-desktop-focal-edge: #485559;
+    --wg-desktop-focal-rim: #829398;
+    --wg-desktop-focal-glint: linear-gradient(90deg, transparent 0%, rgb(228 240 241 / .74) 16%, rgb(190 207 210 / .35) 41%, transparent 78%);
+    --wg-chrome-edge: #4B5357;
+    --wg-chrome-rim: #7F898D;
+    --wg-rail-edge: #353A3E;
+    --wg-acrylic-solid: #151a1c;
+    --wg-acrylic-tint-rgb: 18 23 25;
+    --wg-acrylic-rim: #4e5a5e;
+    --wg-mica-base: #151a1c;
+    --wg-mica-face: radial-gradient(ellipse 320px 84px at 11% -20px,#31393c 0%,transparent 87%),linear-gradient(148deg,#23292b,#151a1c 78%);
+    --wg-mica-edge: #485256;
+    --wg-specular-rim: linear-gradient(90deg,transparent,rgb(225 239 240/.63) 19%,rgb(182 200 203/.20) 49%,transparent 85%);
+    --wg-recess-face: #0f1416;
+    --wg-recess-edge: #717e82;
+    --wg-active-plane: #263330;
+    --wg-active-plane-edge: #718582;
+    --wg-scrim-rgb: 5 9 10;
+    --wg-value-rise-wash: #1c4648;
+    --wg-value-fall-wash: #55303d;
 
+    /* Reflections are distinct surface and genuine interaction roles. */
+    --wg-focal-top-reflection: rgb(226 238 240 / .22);
+    --wg-focal-bottom-reflection: rgb(155 165 170 / .10);
+    --wg-focal-hairline-reflection: rgb(155 164 168 / .035);
+    --wg-header-reflection: rgb(215 222 225 / .15);
+    --wg-rail-inner-reflection: rgb(173 183 190 / .05);
+    --wg-nav-hover-reflection: rgb(154 219 209 / .12);
+    --wg-nav-selected-reflection: rgb(188 228 221 / .12);
+    --wg-primary-hover-reflection: rgb(220 245 238 / .18);
+    --wg-choice-hover-reflection: rgb(165 209 207 / .14);
+    --wg-acrylic-top-reflection: rgb(235 247 244 / .15);
+    --wg-mica-top-reflection: rgb(232 238 239/.15);
+    --wg-recess-bottom-reflection: rgb(230 241 240/.08);
+    --wg-pending-sweep-light: rgb(214 231 231/.11);
+    --wg-active-plane-reflection: rgb(223 240 232/.17);
+    color-scheme: dark;
+  }
   body {
-    background-color: #F8F9FA;
-    color: #0F172A;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--canvas-bg);
+    color: var(--navy-primary);
+    font-family: var(--wg-font-body);
+    font-variant-numeric: lining-nums tabular-nums;
   }
+  /* The high-contrast double edge stays legible across dark panels and rails.
+     Existing Tailwind outline-none utilities may not remove keyboard focus. */
+  :where(a[href],button,input,textarea,select,summary,[tabindex]):focus-visible {
+    outline: 3px solid var(--wg-focus-accent) !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px theme('colors.paper') !important;
+  }
+  :where(input, textarea, select) { font-variant-numeric: lining-nums tabular-nums; }
+  :where(h1,h2,h3,h4) { text-wrap: balance; }
+  :where(input,textarea,select):not([type="range"]):not([type="radio"]):not([type="checkbox"]) { color-scheme: dark; }
+  ::selection { background: theme('colors.action.DEFAULT'); color: theme('colors.action.ink'); }
 }
 
-/* ---------- Motion ----------
- * Small, springy "pop" effects in the spirit of the macOS dock: icons lift and
- * grow a little on hover and settle back with a slight overshoot. Everything is
- * switched off for people who ask their system for reduced motion.
- */
 @layer components {
-  /* Wrap an icon (or an icon tile) in .icon-pop; it grows when its nearest
-   * .pop-group ancestor (a nav item, card or button) is hovered or focused. */
-  .icon-pop {
+  /* Use a folio only when it identifies where the reader is. */
+  .wg-kicker {
+    color: var(--wg-muted);
+    font-size: .8125rem;
+    line-height: 1.5;
+    letter-spacing: normal;
+    font-weight: 600;
+  }
+  .wg-title {
+    color: var(--navy-primary);
+    font-family: var(--wg-font-editorial);
+    font-weight: 600;
+    font-size: clamp(1.95rem, 1.55rem + 1.5vw, 2.65rem);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  .wg-deck {
+    max-width: 62ch;
+    color: var(--wg-muted);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .wg-panel {
+    min-width: 0;
+    border: 1px solid var(--wg-rule);
+    border-radius: theme('borderRadius.panel');
+    background: var(--wg-surface);
+  }
+  .wg-panel-header {
+    padding: 1rem clamp(1rem, 3vw, 1.75rem);
+    border-bottom: 1px solid var(--wg-rule);
+  }
+  .wg-ledger { min-width: 0; border-block: 1px solid var(--wg-rule); }
+  .wg-ledger-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    padding-block: .875rem;
+  }
+  .wg-ledger-row + .wg-ledger-row { border-block-start: 1px solid var(--wg-rule); }
+  .wg-number { font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.025em; }
+  .wg-meta { color: var(--wg-muted); font-size: .875rem; line-height: 1.5; }
+  .wg-action, .wg-action-secondary {
     display: inline-flex;
-    transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    will-change: transform;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .625rem 1rem;
+    border-radius: theme('borderRadius.control');
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: .9375rem;
+    line-height: 1.35;
+    font-weight: 600;
+    text-align: center;
+    transition: color 140ms var(--wg-ease), background-color 140ms var(--wg-ease), border-color 140ms var(--wg-ease);
   }
-  .pop-group:hover .icon-pop,
-  .pop-group:focus-visible .icon-pop {
-    transform: translateY(-2px) scale(1.18);
+  .wg-action { color: theme('colors.action.ink'); background: theme('colors.action.DEFAULT'); }
+  .wg-action-secondary { color: var(--navy-primary); background: var(--wg-surface); border-color: var(--wg-field-line); }
+  @media (hover: hover) {
+    .wg-action:hover:not(:disabled) { background: theme('colors.action.hover'); }
+    .wg-action-secondary:hover:not(:disabled) { background: theme('colors.canvas.subtle'); }
   }
-  .pop-group:active .icon-pop {
-    transform: scale(0.94);
-    transition-duration: 90ms;
+  :is(.wg-action,.wg-action-secondary):disabled {
+    background: theme('backgroundColor.slate.100');
+    border-color: var(--wg-rule);
+    color: var(--wg-muted);
+    cursor: not-allowed;
+  }
+  @media (min-width: 1280px) {
+    .wg-action.wg-desktop-quiet { background: transparent; color: theme('colors.action.DEFAULT'); border-color: var(--wg-field-line); }
+    .wg-action.wg-desktop-quiet:hover:not(:disabled) { background: theme('colors.surface.raised'); }
+    .wg-desktop-primary:not(:disabled) { min-height: 2.75rem; background: theme('colors.action.DEFAULT'); color: theme('colors.action.ink'); }
+    .wg-desktop-primary:hover:not(:disabled) { background: theme('colors.action.hover'); color: theme('colors.action.ink'); }
+  }
+  .wg-field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: .625rem .75rem;
+    border: 1px solid var(--wg-field-line);
+    border-radius: theme('borderRadius.control');
+    background: theme('colors.surface.field');
+    color: var(--navy-primary);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .wg-field::placeholder { color: var(--wg-muted); opacity: 1; }
+  .wg-field[aria-invalid="true"] { border-color: var(--wg-error); }
+  /* Tidal Ledger hierarchy: each route owns a focal section. Smaller surfaces
+     are purposeful groups, never interchangeable decorative tiles. */
+  .wg-page { min-width: 0; display: grid; gap: clamp(.875rem,2vw,1.5rem); }
+  .wg-page > * { min-width: 0; }
+  .wg-page :where(h2,h3) { letter-spacing: -.018em; }
+  .wg-page :where(p,span,dd).wg-money { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  /* An opaque, local tonal face gives only the principal task/result a little
+     depth. Data and forms stay solid; no decoration suggests market movement. */
+  .wg-focal {
+    background-color: theme('colors.surface.raised');
+    background-image: var(--wg-legacy-focal-face);
+    border: 1px solid var(--wg-legacy-focal-edge);
+    border-top-color: var(--wg-legacy-focal-rim);
+    border-radius: 1rem .65rem .65rem .65rem;
+    padding: clamp(1rem,2.25vw,1.65rem);
+    box-shadow: 0 10px 26px -20px rgb(var(--wg-shadow-rgb) / .65);
+  }
+  .wg-result-value { font-variant-numeric: tabular-nums; font-size: clamp(1.7rem,3.5vw,3rem); line-height: 1.08; letter-spacing: -.044em; font-weight: 630; overflow-wrap: anywhere; }
+  .wg-figure-section { min-width: 0; border-top: 1px solid var(--wg-rule); padding-top: 1rem; }
+  .wg-chart-panel { background: theme('colors.surface.DEFAULT'); border: 1px solid var(--wg-rule); border-radius: theme('borderRadius.panel'); padding: clamp(.75rem, 1.5vw, 1.25rem); min-width: 0; }
+  .wg-quiet { min-width: 0; background: theme('colors.surface.DEFAULT'); border-block: 1px solid var(--wg-rule); padding: clamp(1rem,2vw,1.5rem); }
+  .wg-chrome { background: rgb(var(--wg-legacy-chrome-rgb) / 1); }
+  @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .wg-chrome { background: rgb(var(--wg-legacy-chrome-rgb) / .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .wg-chrome { background: rgb(var(--wg-legacy-chrome-rgb) / 1); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+  /* Premium desktop material. Ambient light is fixed within the signed-in
+     workspace; all financial data, tables, form fields and plots stay opaque.
+     The brightest face is bounded so small reading text stays legible. */
+  @media (min-width: 1280px) {
+    .wg-workspace {
+      /* Desktop-only structural roles. Tailwind utilities keep their exact
+         existing RGB fallback outside this authenticated workspace/media. */
+      --wg-obsidian-canvas: var(--wg-material-obsidian-canvas-rgb);
+      --wg-obsidian-rail: var(--wg-material-obsidian-rail-rgb);
+      --wg-obsidian-panel: 21 23 26;
+      --wg-obsidian-raised: var(--wg-material-obsidian-raised-rgb);
+      --wg-obsidian-line: var(--wg-material-obsidian-line-rgb);
+      --wg-obsidian-control: 114 124 128;
+      --wg-obsidian-overlay: 5 6 7;
+      --wg-obsidian-neutral1: 34 38 41;
+      --wg-obsidian-neutral2: var(--wg-material-obsidian-line-rgb);
+      --wg-obsidian-neutral3: 70 77 81;
+      --wg-obsidian-neutral4: 86 95 100;
+      --wg-obsidian-neutral5: 107 116 120;
+      --wg-obsidian-jade-soft: 29 39 37;
+      --wg-obsidian-jade-hover: 37 51 47;
+      --wg-obsidian-jade-edge: 53 78 70;
+      --wg-obsidian-jade-selected: 44 68 62;
+      --wg-obsidian-jade-strong: 80 109 99;
+      --wg-obsidian-jade-outline: 119 152 140;
+      --canvas-bg: theme('colors.paper');
+      --wg-surface: theme('colors.canvas.card');
+      --wg-rule: theme('colors.rule');
+      --wg-field-line: rgb(var(--wg-obsidian-control) / 1);
+      background-color: rgb(var(--wg-material-obsidian-canvas-rgb) / 1);
+      /* Full-canvas static obsidian field: three bounded neutral lights and
+         continuous black/graphite ground. Every layer covers the workspace,
+         eliminating rectangular clipped edges. The common material layer may add bounded static grain; no moving background. */
+      background-image: var(--wg-ambient-layers);
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+    /* Editorial hierarchy uses the available system face; compact title
+       line-height protects the first task at 1280 and avoids a new font request. */
+    .wg-title {
+      font-size: clamp(2.125rem, 2.9vw, 2.75rem);
+      font-weight: 650;
+      line-height: 1.04;
+      letter-spacing: -.04em;
+    }
+    .wg-focal:is(div,header,section,article,dl) {
+      position: relative;
+      background-color: rgb(var(--wg-material-obsidian-raised-rgb) / 1);
+      background-image: var(--wg-desktop-focal-face);
+      border-color: var(--wg-desktop-focal-edge);
+      border-top-color: var(--wg-desktop-focal-rim);
+      box-shadow:
+        inset 0 1px 0 var(--wg-focal-top-reflection),
+        inset 0 -1px 0 var(--wg-focal-bottom-reflection),
+        0 2px 4px rgb(var(--wg-shadow-rgb) / .27),
+        0 17px 34px -27px rgb(var(--wg-shadow-rgb) / .78),
+        0 0 0 1px var(--wg-focal-hairline-reflection);
+    }
+    .wg-focal::before {
+      position: absolute; inset-inline: 7%; top: 0;
+      height: 1px; content: ''; pointer-events: none;
+      background: var(--wg-desktop-focal-glint);
+    }
+    header.wg-chrome {
+      background-color: rgb(var(--wg-material-obsidian-rail-rgb) / 1);
+      border-color: var(--wg-chrome-edge); border-top-color: var(--wg-chrome-rim);
+      box-shadow: inset 0 1px 0 var(--wg-header-reflection), 0 12px 36px -19px rgb(var(--wg-shadow-rgb) / .65);
+    }
+    .wg-sidebar-material.bg-surface-rail {
+      background-color: rgb(var(--wg-material-obsidian-rail-rgb) / 1);
+      border-right-color: var(--wg-rail-edge);
+      box-shadow: inset -1px 0 0 var(--wg-rail-inner-reflection);
+    }
+    @supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
+      header.wg-chrome {
+        background-color: rgb(var(--wg-material-obsidian-rail-rgb) / .82);
+        backdrop-filter: blur(18px) saturate(1.1);
+        -webkit-backdrop-filter: blur(18px) saturate(1.1);
+      }
+      .wg-sidebar-material.bg-surface-rail {
+        background-color: rgb(var(--wg-material-obsidian-rail-rgb) / .85);
+        backdrop-filter: blur(18px) saturate(1.1);
+        -webkit-backdrop-filter: blur(18px) saturate(1.1);
+      }
+    }
+    :is(.wg-nav-item, .wg-action, .wg-action-secondary, .wg-desktop-primary, .wg-page button[aria-pressed], .wg-page button[role="tab"]) {
+      transition-property: background-color, border-color, color, box-shadow, transform;
+      transition-duration: 160ms;
+      transition-timing-function: var(--wg-ease);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .wg-nav-item:focus-visible, .wg-page button[aria-pressed]:focus-visible, .wg-action:focus-visible, .wg-action-secondary:focus-visible { transition-duration: 0ms; }
+      .wg-nav-item:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--wg-nav-hover-reflection); }
+      .wg-nav-item[aria-current="page"] { box-shadow: inset 0 1px 0 var(--wg-nav-selected-reflection), 0 3px 10px -7px rgb(var(--wg-shadow-rgb) / .6); }
+      /* One tactile cue on real primary actions. Secondary and quiet
+         actions keep their existing colour/border feedback without lift. */
+      :is(.wg-action, .wg-desktop-primary):not(.wg-desktop-quiet):hover:not(:disabled) {
+        box-shadow: inset 0 1px 0 var(--wg-primary-hover-reflection), 0 7px 14px -9px rgb(var(--wg-shadow-rgb) / .65);
+      }
+      :is(.wg-action, .wg-action-secondary, .wg-desktop-primary):active:not(:disabled) { transform: translateY(0); }
+      .wg-page :is(button[aria-pressed], button[role="tab"]):hover:not(:disabled) {
+        box-shadow: inset 0 1px 0 var(--wg-choice-hover-reflection), 0 3px 10px -8px rgb(var(--wg-shadow-rgb) / .65);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :is(.wg-action, .wg-action-secondary, .wg-desktop-primary):hover:not(:disabled) { transform: none; }
+    }
+    @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+      .wg-workspace { background-image: none; background-color: rgb(var(--wg-material-obsidian-canvas-rgb) / 1); }
+      header.wg-chrome, .wg-sidebar-material.bg-surface-rail {
+        background-color: rgb(var(--wg-material-obsidian-rail-rgb) / 1);
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      .wg-physical-reflection[aria-hidden="true"] { display: none; }
+      .wg-target-dial[class] { background-image: none; box-shadow: none; }
+    }
+    @media (forced-colors: active) {
+      .wg-workspace, .wg-focal:is(div,header,section,article,dl) { background-image: none; }
+      .wg-focal::before { display: none; }
+      .wg-focal:is(div,header,section,article,dl), header.wg-chrome, .wg-sidebar-material.bg-surface-rail { box-shadow: none; }
+    }
+  }
+  .wg-page :where(button[aria-pressed], button[aria-haspopup]) { min-height: 2.5rem; }
+  /* Native range input retains the browser's value, keyboard behavior and
+     semantics. Only its track/thumb are styled; no synthetic fill is shown. */
+  .wg-page input[type="range"] {
+    --wg-range-thumb: theme('colors.action.DEFAULT');
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 2rem; min-width: 0;
+    accent-color: var(--wg-range-thumb);
+    background: transparent;
+  }
+  .wg-page input[type="range"][class*="accent-rose"] { --wg-range-thumb: theme('colors.data.negative'); }
+  .wg-page input[type="range"]::-webkit-slider-runnable-track {
+    height: .5rem; border: 1px solid var(--wg-field-line); border-radius: 1rem;
+    background: theme('colors.surface.raised');
+  }
+  .wg-page input[type="range"]::-moz-range-track {
+    height: .5rem; border: 1px solid var(--wg-field-line); border-radius: 1rem;
+    background: theme('colors.surface.raised');
+  }
+  .wg-page input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -.425rem;
+    border: 2px solid theme('colors.surface.field'); border-radius: 50%;
+    background: var(--wg-range-thumb); box-shadow: 0 0 0 1px var(--wg-range-thumb);
+  }
+  .wg-page input[type="range"]::-moz-range-thumb {
+    width: 1.125rem; height: 1.125rem; border: 2px solid theme('colors.surface.field');
+    border-radius: 50%; background: var(--wg-range-thumb); box-shadow: 0 0 0 1px var(--wg-range-thumb);
+  }
+  .wg-page input[type="range"]:disabled { cursor: not-allowed; --wg-range-thumb: theme('colors.muted'); }
+  @media (forced-colors: active) {
+    .wg-page input[type="range"] { appearance: auto; -webkit-appearance: auto; }
+    .wg-page input[type="range"]::-webkit-slider-thumb { -webkit-appearance: auto; box-shadow: none; }
+    .wg-page input[type="range"]::-moz-range-thumb { background: ButtonText; border-color: Canvas; box-shadow: none; }
+    .wg-page input[type="range"]::-webkit-slider-runnable-track { border-color: ButtonText; background: Canvas; }
+    .wg-page input[type="range"]::-moz-range-track { border-color: ButtonText; background: Canvas; }
+  }
+  .wg-subsection {
+    border-top: 1px solid var(--wg-rule);
+    padding-top: 1.125rem;
+    min-width: 0;
+  }
+  .wg-input { background: theme('colors.surface.field'); border-color: var(--wg-field-line); }
+  .wg-pressed {
+    background: theme('colors.surface.raised');
+    border: 1px solid theme('colors.action.DEFAULT');
+    color: theme('colors.action.DEFAULT');
+  }
+  .wg-top-search { border-color: var(--wg-field-line); background: theme('colors.surface.field'); min-height: 42px; }
+  .wg-notice {
+    padding: .75rem 1rem;
+    border-inline-start: 3px solid var(--wg-warning-edge);
+    background: var(--wg-warning-bg);
+    color: var(--wg-warning);
+    font-size: .875rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
   }
 
-  /* Cards that lift slightly on hover. */
-  .lift {
-    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease;
+  /* Compatibility names used by pre-existing components. Feedback is a single,
+     short transition, never a perpetual render loop or a pseudo-live signal. */
+  .icon-pop { display: inline-flex; transition: transform 140ms var(--wg-ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .pop-group:hover .icon-pop { transform: translateY(-1px); }
+    .lift:hover { box-shadow: theme('boxShadow.card'); }
   }
-  .lift:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.16), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
-  }
-
-  /* Buttons that press in. */
-  .press {
-    transition: transform 120ms ease, background-color 150ms ease, color 150ms ease;
-  }
-  .press:active:not(:disabled) {
-    transform: scale(0.96);
-  }
-
-  .modal-pop {
-    animation: modal-pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .fade-up {
-    animation: fade-up 320ms ease-out both;
-  }
-  .tick-up {
-    animation: tick-up 700ms ease-out;
-  }
-  .tick-down {
-    animation: tick-down 700ms ease-out;
-  }
+  .lift { transition: border-color 140ms var(--wg-ease), box-shadow 140ms var(--wg-ease); }
+  .press { transition: background-color 120ms var(--wg-ease), transform 120ms var(--wg-ease); }
+  .press:active:not(:disabled) { transform: translateY(1px); }
+  .modal-pop { animation: wg-arrive 140ms var(--wg-ease) both; }
+  .fade-up { animation: wg-arrive 160ms var(--wg-ease) both; }
+  .tick-up { animation: wg-tick-up 420ms ease-out; }
+  .tick-down { animation: wg-tick-down 420ms ease-out; }
 }
 
-@keyframes modal-pop {
-  from { opacity: 0; transform: translateY(8px) scale(0.96); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes tick-up {
-  from { background-color: rgba(16, 185, 129, 0.22); }
-  to { background-color: transparent; }
-}
-@keyframes tick-down {
-  from { background-color: rgba(225, 29, 72, 0.18); }
-  to { background-color: transparent; }
-}
+@keyframes wg-arrive { from { opacity: .6; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@keyframes wg-tick-up { from { background-color: var(--wg-value-rise-wash); } to { background-color: transparent; } }
+@keyframes wg-tick-down { from { background-color: var(--wg-value-fall-wash); } to { background-color: transparent; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon-pop,
-  .lift,
-  .press,
-  .modal-pop,
-  .fade-up,
-  .tick-up,
-  .tick-down {
-    animation: none !important;
-    transition: none !important;
-    transform: none !important;
+  html, html:focus-within { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .icon-pop, .lift, .press { transform: none !important; }
+}
+@media (forced-colors: active) {
+  :where(a[href],button,input,textarea,select,summary,[tabindex]):focus-visible {
+    outline: 3px solid Highlight !important;
   }
 }
 
-/* Custom smooth scrollbar for sidebar and cards */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* The actual existing route root mounts when the selected tab changes.
+   Finite opacity-only arrival; no wrapper, remount, delay or data changes. */
+@media (min-width:1280px) and (prefers-reduced-motion:no-preference) {
+  .wg-workspace main > .wg-page {
+    animation: wg-route-arrival 150ms ease-out;
+  }
+  .wg-workspace main > .wg-page:focus-within {
+    animation: none;
+  }
+  @keyframes wg-route-arrival {
+    from { opacity: .90; }
+    to { opacity: 1; }
+  }
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+@media (forced-colors:active) {
+  .wg-workspace main > .wg-page { animation:none; }
 }
