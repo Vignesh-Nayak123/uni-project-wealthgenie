@@ -1,0 +1,67 @@
+/* Shared production desktop primitives. Geometry and behavior stay with their callers. */
+@media (min-width:1280px){
+/* Original CSS material primitives, imported by WealthGenie.
+ * No native Apple/Microsoft material API claims.
+ * Geometry, product state, data, and event handlers remain the caller's.
+ */
+.wgp-acrylic[class]{
+ background-color:var(--wg-acrylic-solid);
+ border:1px solid var(--wg-acrylic-rim);
+ /* Near-contact shade and a bounded cast shadow establish actual overlay depth. */
+ box-shadow:inset 0 1px 0 var(--wg-acrylic-top-reflection),0 2px 4px rgb(var(--wg-shadow-rgb)/.36),0 18px 36px -23px rgb(var(--wg-shadow-rgb)/.88);
+}
+@supports (backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px)){
+ .wgp-acrylic[class]{background-color:rgb(var(--wg-acrylic-tint-rgb)/.90);backdrop-filter:blur(14px) saturate(.8);-webkit-backdrop-filter:blur(14px) saturate(.8)}
+}
+.wgp-mica[class]{
+ background-color:var(--wg-mica-base);
+ background-image:var(--wg-mica-face);
+ border:1px solid var(--wg-mica-edge);
+ box-shadow:inset 0 1px 0 var(--wg-mica-top-reflection),0 3px 6px rgb(var(--wg-shadow-rgb)/.26),0 18px 38px -27px rgb(var(--wg-shadow-rgb)/.78);
+}
+.wgp-specular{isolation:isolate}
+.wgp-specular::before{content:"";position:absolute;inset-inline:7%;top:0;height:1px;pointer-events:none;background:var(--wg-specular-rim)}
+.wgp-relief[class]{background-color:var(--wg-recess-face);border:1px solid var(--wg-recess-edge);box-shadow:inset 0 1px 3px rgb(var(--wg-shadow-rgb)/.6),inset 0 -1px 0 var(--wg-recess-bottom-reflection)}
+.wgp-action{transition-property:color,background-color,border-color,box-shadow,transform;transition-duration:150ms;transition-timing-function:cubic-bezier(.2,.72,.2,1)}
+@media(hover:hover) and (pointer:fine){
+ /* Illumination on hover, actual shallow depression only during a press. */
+ .wgp-action:hover:not(:disabled){box-shadow:inset 0 1px 0 rgb(var(--wg-highlight-rgb)/.20),0 5px 11px -8px rgb(var(--wg-shadow-rgb)/.8)}
+ .wgp-action:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 4px rgb(var(--wg-shadow-rgb)/.38)}
+}
+.wgp-action:focus-visible{outline:3px solid var(--wg-focus-accent);outline-offset:3px;transition-duration:0ms}
+@keyframes wgp-enter{from{opacity:.85;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.wgp-enter{animation:wgp-enter 180ms cubic-bezier(.2,.7,.2,1) both}
+@keyframes wgp-chart-reveal{from{opacity:.80}to{opacity:1}}
+.wgp-chart-reveal{animation:wgp-chart-reveal 180ms ease-out both}
+/* Caller adds while a genuine pending state exists. One pass; never loops. */
+.wgp-busy{position:relative;overflow:hidden}
+.wgp-busy::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,var(--wg-pending-sweep-light) 49%,transparent 66%);transform:translateX(-115%);animation:wgp-busy 680ms ease-out 1}
+@keyframes wgp-busy{to{transform:translateX(115%)}}
+@media(prefers-reduced-transparency:reduce){
+ .wgp-acrylic[class]{background-color:var(--wg-acrylic-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .wgp-specular::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .wgp-action{transition:none!important;transform:none!important}
+ .wgp-enter,.wgp-chart-reveal,.wgp-busy::after{animation:none!important;transform:none!important;opacity:1}
+ .wgp-busy::after{display:none}
+}
+@media(forced-colors:active){
+ .wgp-acrylic[class], .wgp-mica[class], .wgp-relief[class]{background:Canvas;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid ButtonText}
+ .wgp-specular::before,.wgp-busy::after{display:none}
+ .wgp-action{box-shadow:none!important;transform:none!important}
+ .wgp-action:focus-visible{outline-color:Highlight}
+}
+/* Optional caller-owned geometry: use only for a genuinely active marker, not
+ * decorative motion. Position and transform must come from actual layout. */
+.wgp-fluid-indicator{pointer-events:none;border:1px solid var(--wg-active-plane-edge);background:var(--wg-active-plane);box-shadow:inset 0 1px 0 var(--wg-active-plane-reflection)}
+.wgp-scrim{background-color:rgb(var(--wg-scrim-rgb)/.78)}
+@supports(backdrop-filter:blur(8px)){
+ @media(min-width:1280px){.wgp-scrim{background-color:rgb(var(--wg-scrim-rgb)/.70);backdrop-filter:blur(8px)}}
+}
+@media(prefers-reduced-transparency:reduce), (forced-colors:active){
+ .wgp-scrim{background-color:rgb(var(--wg-scrim-rgb)/.88);backdrop-filter:none}
+}
+@media(forced-colors:active){.wgp-fluid-indicator{background:Canvas;border-color:Highlight;box-shadow:none}}
+
+}

@@ -1,0 +1,153 @@
+/* Component-owned material roles. Opaque satin accents are muted;
+ * canvas, dialog, action, progress and error remain distinct surfaces. */
+:root {
+  --wg-common-graphite-mid: #191c1f;
+  --wg-common-action-satin-base: #9bcfc4;
+  --wg-common-action-satin-light: #d0e6e2;
+  --wg-common-action-satin-mid: #aad8ce;
+  --wg-common-action-satin-low: #86baaf;
+  --wg-common-action-rim: #a8d6ca;
+  --wg-common-action-hover-light: #d9eeea;
+  --wg-common-action-hover-mid: #b9dfd6;
+  --wg-common-action-hover-low: #91c8bc;
+  --wg-common-field-focus-rim: #b3ded5;
+  --wg-common-dialog-base: #15191b;
+  --wg-common-dialog-face-light: #293134;
+  --wg-common-dialog-face-low: #13171a;
+  --wg-common-dialog-rim: #657175;
+  --wg-common-dialog-divider: #33393d;
+  --wg-common-dialog-close-raised: #323a3d;
+  --wg-common-dialog-close-shaded: #1b2123;
+  --wg-common-dialog-close-rim: #6a7579;
+  --wg-common-progress-well: #0b0e10;
+  --wg-common-progress-rim: #343b3f;
+  --wg-common-shadow-rgb: var(--wg-shadow-rgb, 0 0 0);
+  --wg-common-glint-rgb: var(--wg-highlight-rgb, 255 255 255);
+  --wg-common-field-inner-edge-rgb: 239 245 248;
+  --wg-common-dialog-rim-light-rgb: 235 242 244;
+  --wg-common-dialog-close-edge-rgb: 231 239 241;
+  --wg-common-error-wash-rgb: 219 120 132;
+  --wg-common-error-edge-light-rgb: 241 176 185;
+  /* Match the existing project-defined rose status palette exactly. */
+  --wg-common-error-surface: #31252E;
+  --wg-common-error-border: #FFAFA9;
+  --wg-common-error-foreground: #FFD5D2;
+}
+
+/* These error roles are shared at every viewport. No visual change from
+ * the former theme-mapped status utility classes is intended. */
+.wg-material-error {
+  border-left-color: var(--wg-common-error-border);
+  background-color: var(--wg-common-error-surface);
+}
+.wg-error-icon { color: var(--wg-common-error-border); }
+.wg-error-title, .wg-error-message { color: var(--wg-common-error-foreground); }
+/* Shared desktop material controls. Numeric label/aria values update immediately;
+ * only the existing bounded progress visualization transitions, not its data. */
+@media (min-width:1280px) {
+  /* Neutral physical grain, baked to one tiny static tile. It is the top
+     background layer of the canvas, not a DOM overlay over data. */
+  .wg-workspace[class] {
+    background-image: url("./assets/obsidian-96.png"), var(--wg-ambient-layers, none);
+    background-size: 96px 96px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    background-position: top left, center, center, center, center, center;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .wg-workspace[class] { background-image: none; }
+  }
+  /* Primary actions have a real satin face, not animated shine on data.
+     Scope to signed-in workspace and leave secondary/destructive/quiet states alone. */
+  .wg-workspace :is(.wg-action:not(.wg-desktop-quiet), .wg-desktop-primary):not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--wg-common-action-satin-base);
+    background-image: linear-gradient(152deg, var(--wg-common-action-satin-light) 0%, var(--wg-common-action-satin-mid) 38%, var(--wg-common-action-satin-low) 100%);
+    border-color: var(--wg-common-action-rim);
+    box-shadow: inset 0 1px 0 rgb(var(--wg-common-glint-rgb) / 52%), inset 0 -1px 0 rgb(var(--wg-common-shadow-rgb) / 14%), 0 2px 4px rgb(var(--wg-common-shadow-rgb) / 34%);
+    transition-property: transform, box-shadow, border-color;
+    transition-duration: 170ms;
+    transition-timing-function: cubic-bezier(.19,.77,.28,1);
+  }
+  .wg-workspace :is(.wg-action:not(.wg-desktop-quiet), .wg-desktop-primary):not(:disabled):not([aria-disabled="true"]):focus-visible {
+    transition-duration: 0ms;
+  }
+  @media (hover:hover) and (pointer:fine) {
+    .wg-workspace :is(.wg-action:not(.wg-desktop-quiet), .wg-desktop-primary):not(:disabled):not([aria-disabled="true"]):hover {
+      background-image: linear-gradient(152deg, var(--wg-common-action-hover-light), var(--wg-common-action-hover-mid) 38%, var(--wg-common-action-hover-low));
+      box-shadow: inset 0 1px 0 rgb(var(--wg-common-glint-rgb) / 56%), 0 6px 15px -8px rgb(var(--wg-common-shadow-rgb) / 85%);
+    }
+    .wg-workspace :is(.wg-action:not(.wg-desktop-quiet), .wg-desktop-primary):not(:disabled):not([aria-disabled="true"]):active {
+      transform: translateY(1px);
+      background-image: linear-gradient(180deg, var(--wg-common-action-satin-mid), var(--wg-common-action-satin-low));
+      box-shadow: inset 0 2px 5px rgb(var(--wg-common-shadow-rgb) / 31%);
+    }
+  }
+  .wg-workspace .wg-field:not(:disabled):not([aria-invalid="true"]) {
+    box-shadow: inset 0 3px 6px rgb(var(--wg-common-shadow-rgb) / 51%), inset 0 -1px 0 rgb(var(--wg-common-field-inner-edge-rgb) / 6%);
+  }
+  .wg-workspace .wg-field:not(:disabled):not([aria-invalid="true"]):focus-visible {
+    border-color: var(--wg-common-field-focus-rim);
+  }
+  .wg-material-dialog.wgp-mica[class] {
+    background-color: var(--wg-common-dialog-base);
+    background-image: radial-gradient(ellipse 350px 92px at 10% -24px,var(--wg-common-dialog-face-light),transparent 92%), linear-gradient(148deg, var(--wg-common-graphite-mid) 0%, var(--wg-common-dialog-face-low) 78%);
+    border-color: var(--wg-common-dialog-rim);
+    box-shadow: inset 0 1px 0 rgb(var(--wg-common-dialog-rim-light-rgb) / 20%),
+      0 3px 6px rgb(var(--wg-common-shadow-rgb) / 43%), 0 24px 52px -22px rgb(var(--wg-common-shadow-rgb) / 83%);
+    transform-origin: center 44%;
+    animation: wg-modal-expand 230ms cubic-bezier(.2,.82,.29,1) both;
+  }
+  .wg-material-dialog-head[class] {
+    background: linear-gradient(120deg, rgb(var(--wg-common-glint-rgb) / 4%), transparent 70%);
+    border-bottom-color: var(--wg-common-dialog-divider);
+  }
+  .wg-material-dialog-close[class] {
+    background: linear-gradient(155deg, var(--wg-common-dialog-close-raised), var(--wg-common-dialog-close-shaded));
+    box-shadow: inset 0 1px 0 rgb(var(--wg-common-dialog-close-edge-rgb) / 12%), 0 2px 4px rgb(var(--wg-common-shadow-rgb) / 28%);
+    border-color: var(--wg-common-dialog-close-rim);
+  }
+  .wg-material-progress[class] {
+    position: relative;
+    background: var(--wg-common-progress-well);
+    box-shadow: inset 0 1px 3px rgb(var(--wg-common-shadow-rgb) / 65%), inset 0 0 0 1px var(--wg-common-progress-rim);
+  }
+  .wg-material-progress-fill[class] {
+    /* A full-width intrinsic bar, scaled to the existing exact percentage.
+       Transform is interpolated only when existing application state changes. */
+    width: 100% !important;
+    transform-origin: left center;
+    transform: scaleX(var(--wg-progress-ratio, 0));
+    transition: transform 280ms cubic-bezier(.19,.77,.28,1);
+    box-shadow: inset 0 1px 0 rgb(var(--wg-common-glint-rgb) / 24%);
+  }
+  .wg-material-error[class] {
+    background-image: linear-gradient(112deg, rgb(var(--wg-common-error-wash-rgb) / 9%), transparent 75%);
+    box-shadow: inset 0 1px 0 rgb(var(--wg-common-error-edge-light-rgb) / 8%);
+    animation: wg-error-arrive 180ms ease-out both;
+  }
+  @keyframes wg-error-arrive {
+    from { opacity: .78; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes wg-modal-expand {
+    from { opacity: .90; transform: translateY(5px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wg-workspace :is(.wg-action:not(.wg-desktop-quiet), .wg-desktop-primary) { transition: none!important; transform: none!important; }
+    .wg-material-dialog.wgp-mica[class] { animation: none !important; }
+    .wg-material-progress-fill[class] { transition: none !important; }
+    .wg-material-error[class] { animation: none !important; }
+  }
+  @media (forced-colors: active) {
+    .wg-workspace :is(.wg-action:not(.wg-desktop-quiet), .wg-desktop-primary):not(:disabled):not([aria-disabled="true"]) { background: ButtonFace!important; color: ButtonText!important; border-color: ButtonText!important; box-shadow:none!important; transform:none!important; }
+    .wg-workspace .wg-field:not(:disabled):not([aria-invalid="true"]) { box-shadow: none; }
+    .wg-material-dialog.wgp-mica[class], .wg-material-dialog-head[class],
+    .wg-material-dialog-close[class] { background: Canvas; box-shadow: none; border-color: ButtonText; }
+    .wg-material-error[class] { background: Canvas; box-shadow: none; border-color: ButtonText; }
+    .wg-material-progress[class] { background: Canvas; box-shadow: none; border: 1px solid ButtonText; }
+    .wg-material-progress-fill[class] {
+      background: Highlight; box-shadow: none; forced-color-adjust: none;
+      transition: none !important;
+    }
+  }
+}

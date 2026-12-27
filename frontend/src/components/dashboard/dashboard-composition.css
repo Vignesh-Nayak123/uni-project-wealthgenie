@@ -1,0 +1,66 @@
+/* K07 / K52 synthesis, implemented from the real dashboard components.
+   Only desktop receives separate material regions; mobile remains the unified
+   financial statement and original reading/callback order. */
+@media (min-width: 1280px) {
+  .wg-focal.wg-statement-composition {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+  }
+  .wg-focal.wg-statement-composition::before { display: none; }
+  .wg-statement-face {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 1rem;
+    padding: 1.05rem 1.5rem;
+  }
+  /* One shared desktop baseline for the paired statement/coverage faces. */
+  :is(.wg-statement-face, .wg-emergency-face) { min-height: 11rem; }
+}
+
+/* Purpose-specific dashboard optical recipes. The actual savings amount
+   uses the shared opaque directional focal face and just one thin glint.
+   Editorial supporting content and financial progress remain quietly legible. */
+:root {
+  --wg-dash-insight-edge: inset 0 1px 0 rgba(212,230,231,.09), inset 1px 0 0 rgba(154,219,209,.17);
+  --wg-dash-primary-glint: inset 0 1px 0 rgb(var(--wg-highlight-rgb) / .42), 0 6px 12px -8px rgb(var(--wg-shadow-rgb) / .75);
+  --wg-dash-secondary-glint: inset 0 1px 0 rgb(var(--wg-highlight-rgb) / .11);
+  --wg-dash-dial-face: radial-gradient(circle at 32% 20%,#262e30 0%,#171c1e 58%,#111416 100%);
+  --wg-dash-dial-depth: inset 0 1px 2px rgba(213,223,226,.15),0 5px 11px -8px rgb(var(--wg-shadow-rgb) / .70);
+  --wg-dash-icon-depth: inset 0 1px 0 rgba(180,230,225,.22),0 4px 9px -7px rgba(0,0,0,.85);
+  --wg-dash-link-edge: inset 0 1px 0 rgba(174,225,221,.16);
+  --wg-dash-progress-track: inset 0 1px 3px rgba(0,0,0,.64);
+  --wg-dash-progress-fill: inset 0 1px 0 rgba(240,255,255,.30);
+  --wg-dash-lesson-edge: inset 2px 0 0 rgba(150,223,217,.55);
+  --wg-dash-face-reflection: var(--wg-desktop-focal-glint);
+}
+@media (min-width:1024px) {
+  .wg-dash-icon-depth { box-shadow:var(--wg-dash-icon-depth); }
+  .wg-dash-primary-glint:hover { box-shadow:var(--wg-dash-primary-glint); }
+  .wg-dash-secondary-glint:hover { box-shadow:var(--wg-dash-secondary-glint); }
+  :where(.wg-dash-progress-track) [role=progressbar] { box-shadow:var(--wg-dash-progress-track); }
+  :where(.wg-dash-progress-fill) [role=progressbar]>div { box-shadow:var(--wg-dash-progress-fill); }
+  .wg-dash-lesson-edge:hover { box-shadow:var(--wg-dash-lesson-edge); }
+}
+@media (min-width:1280px) {
+  .wg-dash-insight-edge::before { box-shadow:var(--wg-dash-insight-edge); }
+  .wg-dash-dial-material { background-image:var(--wg-dash-dial-face); box-shadow:var(--wg-dash-dial-depth); }
+  .wg-dash-link-edge:hover { box-shadow:var(--wg-dash-link-edge); }
+  /* Only the arc for the existing saved target transitions on a real
+     percentage change. The disclosed percentage and INR values stay exact. */
+  @media(prefers-reduced-motion:no-preference) {
+    .wg-dash-funded-ring { transition:stroke-dasharray 240ms cubic-bezier(.24,.75,.3,1); }
+  }
+}
+@media(forced-colors:active) {
+  .wg-dash-icon-depth,.wg-dash-primary-glint:hover,.wg-dash-secondary-glint:hover,.wg-dash-link-edge:hover,.wg-dash-lesson-edge:hover,.wg-dash-progress-track [role=progressbar],.wg-dash-progress-fill [role=progressbar]>div,.wg-dash-insight-edge::before { box-shadow:none; }
+  .wg-dash-dial-material { background-image:none; box-shadow:none; }
+  .wg-dash-funded-ring { transition:none; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .wg-dash-dial-material { background-image:none; box-shadow:none; }
+}

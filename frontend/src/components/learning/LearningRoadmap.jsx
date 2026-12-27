@@ -1,3 +1,4 @@
+import '../../pages/route-material.css';
 import React from 'react';
 import {
   Wallet,
@@ -94,7 +95,7 @@ function RoadmapNode({
       ? 'bg-genie-600 text-white border-genie-600'
       : state === 'available'
         ? `${style.iconClass}`
-        : 'bg-slate-100 text-slate-400 border-slate-200';
+        : 'bg-slate-100 text-navy-600 border-slate-200';
 
   return (
     <button
@@ -103,9 +104,8 @@ function RoadmapNode({
       aria-label={`${concept.title}, ${stateLabel}${
         state === 'locked' && missingTitles ? `. Requires ${missingTitles}` : ''
       }`}
-      className={`group pop-group press relative w-full rounded-xl border bg-white p-3.5 text-left shadow-2xs transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500 focus-visible:ring-offset-2 ${stateClasses} ${
-        state === 'locked' ? 'opacity-80' : 'hover:-translate-y-0.5 hover:shadow-card'
-      }`}
+      data-state={state}
+      className={`wg-lesson-node group relative h-full w-full min-w-0 rounded-control border p-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500 focus-visible:ring-offset-2 ${stateClasses}`}
     >
       <div className="flex items-start gap-3">
         <span
@@ -117,32 +117,32 @@ function RoadmapNode({
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`text-[10px] font-bold uppercase tracking-wider ${
+              className={`text-xs font-semibold tracking-wide ${
                 state === 'completed'
                   ? 'text-genie-700'
                   : state === 'available'
                     ? style.textClass
-                    : 'text-slate-400'
+                    : 'text-navy-600'
               }`}
             >
               {stateLabel}
             </span>
             {state === 'locked' && missingPrerequisites.length > 0 && (
-              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-500">
+              <span className="shrink-0 text-xs font-medium text-navy-700">
                 {missingPrerequisites.length} needed
               </span>
             )}
           </div>
 
           <h3
-            className={`mt-0.5 text-sm font-bold leading-snug ${
+            className={`mt-1 text-[15px] font-semibold leading-snug ${
               state === 'locked' ? 'text-slate-500' : 'text-navy-950'
             }`}
           >
             {concept.title}
           </h3>
 
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-500 line-clamp-2">
+          <p className="mt-1 text-xs leading-relaxed text-navy-700">
             {state === 'completed'
               ? 'Finished. Open to review the lesson.'
               : state === 'available'
@@ -153,14 +153,14 @@ function RoadmapNode({
       </div>
 
       {concept.prerequisites.length > 0 && (
-        <div className="mt-2.5 flex items-center gap-1.5 border-t border-slate-100 pt-2 text-[10px] text-slate-400">
+        <div className="mt-2.5 flex items-center gap-1.5 border-t border-slate-100 pt-2 text-xs text-navy-600">
           <span className="shrink-0 font-semibold text-slate-500">First finish:</span>
-          <span className="line-clamp-1">{prerequisiteTitles.join(' · ')}</span>
+          <span className="break-words">{prerequisiteTitles.join(' · ')}</span>
         </div>
       )}
 
       {state !== 'locked' && (
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-genie-600">
+        <span className="pointer-events-none mt-2 inline-flex text-genie-700">
           <ArrowRight className="h-3.5 w-3.5" />
         </span>
       )}
@@ -168,16 +168,14 @@ function RoadmapNode({
   );
 }
 
-function BranchHeader({ branch, completedCount, totalCount, compact = false }) {
+function BranchHeader({ branch, completedCount, totalCount }) {
   const style = getBranchStyle(branch.id);
   const Icon = style.icon;
   const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
     <div
-      className={`rounded-xl border border-slate-200/90 bg-white ${
-        compact ? 'border-0 p-4 pb-1' : 'p-3.5'
-      }`}
+      className="min-w-0"
     >
       <div className="flex items-center gap-2.5">
         <span
@@ -186,19 +184,19 @@ function BranchHeader({ branch, completedCount, totalCount, compact = false }) {
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-navy-950">{branch.title}</h2>
-          <p className="text-[10px] leading-snug text-slate-500">{branch.description}</p>
+          <h2 className="font-editorial text-xl font-medium text-navy-950">{branch.title}</h2>
+          <p className="text-xs leading-snug text-slate-500">{branch.description}</p>
         </div>
       </div>
 
       <div className="mt-3 flex items-center gap-2">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${style.progressClass}`}
+            className={`h-full rounded-full  ${style.progressClass}`}
             style={{ width: `${percent}%` }}
           />
         </div>
-        <span className="shrink-0 text-[10px] font-semibold text-slate-500">
+        <span className="shrink-0 text-xs font-semibold text-slate-500">
           {completedCount}/{totalCount}
         </span>
       </div>
@@ -238,132 +236,28 @@ export default function LearningRoadmap({
   };
 
   return (
-    <>
-      <div className="hidden lg:block">
-        <div className="overflow-x-auto pb-3">
-          <div className="min-w-[1100px]">
-            <div className="grid grid-cols-5 items-start gap-4">
-              {branches.map((branch) => {
-                const branchConcepts = conceptsByBranch.get(branch.id) || [];
-                const style = getBranchStyle(branch.id);
-                const completedCount = branchConcepts.filter((concept) =>
-                  completedSet.has(concept.id)
-                ).length;
-
-                return (
-                  <section key={branch.id} aria-labelledby={`branch-${branch.id}`}>
-                    <div id={`branch-${branch.id}`}>
-                      <BranchHeader
-                        branch={branch}
-                        completedCount={completedCount}
-                        totalCount={branchConcepts.length}
-                      />
-                    </div>
-
-                    <div className="relative mt-4">
-                      <div
-                        className={`absolute bottom-5 left-1/2 top-0 w-px -translate-x-1/2 ${style.lineClass}`}
-                        aria-hidden="true"
-                      />
-                      <div className="relative space-y-4">
-                        {branchConcepts.map((concept) => {
-                          const state = getConceptState(concept, completedSet);
-                          const missingPrerequisites = getMissingPrerequisites(
-                            concept,
-                            concepts,
-                            completedSet
-                          );
-
-                          return (
-                            <div key={concept.id} className="relative z-10">
-                              <RoadmapNode
-                                concept={concept}
-                                state={state}
-                                missingPrerequisites={missingPrerequisites}
-                                prerequisiteTitles={getPrerequisiteTitles(concept)}
-                                onSelect={handleSelect}
-                              />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </section>
-                );
-              })}
+    <div className="space-y-6">
+      {branches.map((branch) => {
+        const branchConcepts = conceptsByBranch.get(branch.id) || [];
+        const completedCount = branchConcepts.filter((concept) => completedSet.has(concept.id)).length;
+        return (
+          <section key={branch.id} aria-labelledby={`branch-${branch.id}`}
+            className="grid min-w-0 gap-4 border-t border-rule pt-5 xl:grid-cols-[minmax(10rem,12rem)_minmax(0,1fr)] xl:items-start xl:gap-6">
+            <div id={`branch-${branch.id}`} className="min-w-0">
+              <BranchHeader branch={branch} completedCount={completedCount} totalCount={branchConcepts.length} />
             </div>
-          </div>
-        </div>
-        <p className="mt-1 text-center text-[10px] text-slate-400">
-          Scroll horizontally to explore every branch.
-        </p>
-      </div>
-
-      <div className="space-y-4 lg:hidden">
-        {branches.map((branch) => {
-          const branchConcepts = conceptsByBranch.get(branch.id) || [];
-          const style = getBranchStyle(branch.id);
-          const completedCount = branchConcepts.filter((concept) =>
-            completedSet.has(concept.id)
-          ).length;
-
-          return (
-            <section
-              key={branch.id}
-              className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-subtle"
-              aria-labelledby={`branch-mobile-${branch.id}`}
-            >
-              <div id={`branch-mobile-${branch.id}`}>
-                <BranchHeader
-                  branch={branch}
-                  completedCount={completedCount}
-                  totalCount={branchConcepts.length}
-                  compact
-                />
-              </div>
-
-              <div className="relative px-4 pb-4">
-                <div
-                  className={`absolute bottom-7 left-[34px] top-1 w-px ${style.lineClass}`}
-                  aria-hidden="true"
-                />
-                <div className="space-y-3 pt-2">
-                  {branchConcepts.map((concept) => {
-                    const state = getConceptState(concept, completedSet);
-                    const missingPrerequisites = getMissingPrerequisites(
-                      concept,
-                      concepts,
-                      completedSet
-                    );
-
-                    return (
-                      <div key={concept.id} className="relative pl-9">
-                        <span
-                          className={`absolute left-[30px] top-5 z-10 h-2 w-2 rounded-full ring-2 ring-white ${
-                            state === 'completed'
-                              ? 'bg-genie-500'
-                              : state === 'available'
-                                ? style.dotClass
-                                : 'bg-slate-300'
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <RoadmapNode
-                          concept={concept}
-                          state={state}
-                          missingPrerequisites={missingPrerequisites}
-                          prerequisiteTitles={getPrerequisiteTitles(concept)}
-                          onSelect={handleSelect}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    </>
+            <ol className="grid min-w-0 list-none grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] items-stretch gap-2">
+              {branchConcepts.map((concept) => (
+                <li key={concept.id} className="min-w-0">
+                  <RoadmapNode concept={concept} state={getConceptState(concept, completedSet)}
+                    missingPrerequisites={getMissingPrerequisites(concept, concepts, completedSet)}
+                    prerequisiteTitles={getPrerequisiteTitles(concept)} onSelect={handleSelect} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
+    </div>
   );
 }

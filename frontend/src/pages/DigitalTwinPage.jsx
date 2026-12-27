@@ -1,3 +1,5 @@
+import './route-material.css';
+import WorkspaceHeading from '../components/layout/WorkspaceHeading';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -145,10 +147,10 @@ function NumberField({
   hint,
 }) {
   return (
-    <div>
+    <div className="group lg:min-w-0">
       <label
         htmlFor={id}
-        className="block text-xs font-semibold text-navy-900 mb-1"
+        className="mb-1.5 block text-sm font-medium text-navy-900 lg:group-focus-within:text-action motion-safe:lg:transition-colors"
       >
         {label} {required && <span className="text-rose-600">*</span>}
       </label>
@@ -161,9 +163,9 @@ function NumberField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+        className="wg-field lg:shadow-[inset_0_1px_3px_var(--wg-route-worksheet-input-depth)] lg:focus:border-action forced-colors:shadow-none"
       />
-      {hint && <p className="text-[11px] text-slate-500 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
     </div>
   );
 }
@@ -172,9 +174,9 @@ function MetricComparisonCard({ item, explanation }) {
   const percentageChange = formatTwinPercentageChange(item);
 
   return (
-    <Card className="p-4">
+    <article className="min-w-0 px-4 py-5 sm:px-5">
       <div className="flex items-start justify-between gap-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="text-base font-semibold text-ink">
           {item.label}
         </div>
         <Badge variant="slate" size="xs">
@@ -182,22 +184,23 @@ function MetricComparisonCard({ item, explanation }) {
         </Badge>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-lg bg-slate-50 border border-slate-100 p-2">
+      <div className="mt-3 grid grid-cols-1 min-[400px]:grid-cols-2 items-baseline gap-2 text-sm">
+        <div className="min-w-0">
           <div className="text-slate-500">Baseline</div>
-          <div className="font-bold text-navy-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {formatTwinMetric(item.kind, item.baseline)}
           </div>
         </div>
-        <div className="rounded-lg bg-genie-50 border border-genie-100 p-2">
+        <div className="min-w-0 bg-surface-raised rounded-control px-3 py-2 lg:bg-gradient-to-br lg:from-surface-raised lg:to-surface lg:shadow-[inset_0_0_0_1px_var(--wg-route-metric-badge-inner-rim),inset_0_1px_0_var(--wg-route-metric-badge-top-light)] forced-colors:shadow-none">
           <div className="text-genie-800">Scenario</div>
-          <div className="font-bold text-genie-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-genie-950 mt-0.5">
             {formatTwinMetric(item.kind, item.scenario)}
           </div>
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+      <div className="mt-3 border-t border-rule pt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+        <span className="text-navy-700">Change</span>
         <span className="font-semibold text-navy-900">
           {formatTwinDifference(item)}
         </span>
@@ -218,7 +221,7 @@ function MetricComparisonCard({ item, explanation }) {
           <summary className="cursor-pointer font-semibold text-genie-800 hover:text-genie-900">
             Why this metric
           </summary>
-          <div className="mt-2 space-y-1.5 rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+          <div className="mt-2 space-y-1.5 min-w-0">
             <p>
               <span className="font-semibold text-navy-900">Formula:</span>{' '}
               {explanation.formula}
@@ -240,7 +243,7 @@ function MetricComparisonCard({ item, explanation }) {
           </div>
         </details>
       )}
-    </Card>
+    </article>
   );
 }
 
@@ -285,7 +288,7 @@ function RecommendationCard({ recommendation }) {
         {recommendation.heuristic && recommendation.threshold && (
           <p>
             <span className="font-semibold">Heuristic threshold:</span>{' '}
-            {recommendation.threshold.value} {recommendation.threshold.unit} —{' '}
+            {recommendation.threshold.value} {recommendation.threshold.unit}.{' '}
             {recommendation.threshold.note}
           </p>
         )}
@@ -304,7 +307,7 @@ function ChangedAssumptionsNote({ changes }) {
   const list = Array.isArray(changes) ? changes : [];
 
   return (
-    <p className="rounded-lg bg-white border border-slate-100 p-3 text-xs text-slate-600">
+    <p className="rounded-lg bg-surface border border-slate-100 p-3 text-xs text-slate-600">
       <span className="font-semibold text-navy-900">Changed assumptions: </span>
       {list.length === 0
         ? 'No inputs were changed — the scenario matches the baseline as entered.'
@@ -383,44 +386,44 @@ function GoalProjectionPanel({ preview }) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
         <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
           <div className="text-slate-500">Baseline months</div>
-          <div className="font-bold text-navy-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {formatTwinMetric('months', baseline.estimatedMonths)}
           </div>
         </div>
         <div className="rounded-lg bg-genie-50 border border-genie-200 p-3">
           <div className="text-genie-800">Scenario months</div>
-          <div className="font-bold text-genie-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-genie-950 mt-0.5">
             {formatTwinMetric('months', scenario.estimatedMonths)}
           </div>
         </div>
         <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
           <div className="text-slate-500">Baseline completion</div>
-          <div className="font-bold text-navy-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {formatTwinDate(baseline.estimatedCompletionDate) || 'Not available'}
           </div>
         </div>
         <div className="rounded-lg bg-genie-50 border border-genie-200 p-3">
           <div className="text-genie-800">Scenario completion</div>
-          <div className="font-bold text-genie-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-genie-950 mt-0.5">
             {formatTwinDate(scenario.estimatedCompletionDate) || 'Not available'}
           </div>
         </div>
       </div>
 
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Remaining amount</div>
           <div className="font-semibold text-navy-900 mt-0.5">
             {formatINR(scenario.remainingAmount ?? 0)}
           </div>
         </div>
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Assumed monthly contribution</div>
           <div className="font-semibold text-navy-900 mt-0.5">
             {formatINR(scenario.assumedMonthlyContribution)}
           </div>
         </div>
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Timeline comparison</div>
           <div className="font-semibold text-navy-900 mt-0.5">
             {timelineText}
@@ -428,7 +431,7 @@ function GoalProjectionPanel({ preview }) {
         </div>
       </div>
 
-      <p className="mt-3 text-[11px] text-slate-500">
+      <p className="mt-3 text-xs text-slate-500">
         <span className="font-semibold">Month-end rule:</span>{' '}
         {scenario.completionDateRule}
       </p>
@@ -437,7 +440,7 @@ function GoalProjectionPanel({ preview }) {
         <summary className="cursor-pointer font-semibold text-genie-800 hover:text-genie-900">
           Why this projection
         </summary>
-        <div className="mt-2 space-y-1.5 rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+        <div className="mt-2 space-y-1.5 min-w-0 border-l-2 border-navy-300 pl-2.5">
           <p>
             <span className="font-semibold text-navy-900">Formula:</span>{' '}
             {explanation.formula}
@@ -457,14 +460,14 @@ function GoalProjectionPanel({ preview }) {
 
           {preview.scenario.explanations.goalMetrics && (
             <div className="mt-2 space-y-2">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="text-xs font-semibold tracking-normal text-slate-500">
                 Goal metric formulas
               </div>
               {Object.entries(preview.scenario.explanations.goalMetrics).map(
                 ([key, item]) => (
                   <div
                     key={key}
-                    className="rounded-lg bg-white border border-slate-100 p-2"
+                    className="rounded-lg bg-surface border border-slate-100 p-2"
                   >
                     <div className="font-semibold text-navy-900">
                       {item.label}
@@ -510,10 +513,10 @@ function SavedComparisonPanel({ data }) {
     <div className="mt-4 rounded-xl border border-genie-200 bg-genie-50/40 p-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-genie-700">
+          <div className="text-xs font-semibold tracking-normal text-genie-700">
             Saved scenario comparison
           </div>
-          <h4 className="text-sm font-bold text-navy-950 mt-0.5">
+          <h4 className="text-sm break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {baseline.name} vs {scenario.name}
           </h4>
         </div>
@@ -522,7 +525,7 @@ function SavedComparisonPanel({ data }) {
         </Badge>
       </div>
 
-      <p className="mt-1.5 text-[11px] text-slate-500">
+      <p className="mt-1.5 text-xs text-slate-500">
         Numbers read as Baseline → Scenario.
       </p>
 
@@ -536,9 +539,9 @@ function SavedComparisonPanel({ data }) {
       </div>
 
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Monthly surplus</div>
-          <div className="font-bold text-navy-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {formatTwinMetric('currency', surplus.baseline)} →{' '}
             {formatTwinMetric('currency', surplus.scenario)}
           </div>
@@ -550,9 +553,9 @@ function SavedComparisonPanel({ data }) {
           </div>
         </div>
 
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Savings rate</div>
-          <div className="font-bold text-navy-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {formatTwinMetric('percent', savingsRate.baseline)} →{' '}
             {formatTwinMetric('percent', savingsRate.scenario)}
           </div>
@@ -561,9 +564,9 @@ function SavedComparisonPanel({ data }) {
           </div>
         </div>
 
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Mandatory-outflow coverage</div>
-          <div className="font-bold text-navy-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {formatTwinMetric('months', coverage.baseline)} →{' '}
             {formatTwinMetric('months', coverage.scenario)}
           </div>
@@ -572,9 +575,9 @@ function SavedComparisonPanel({ data }) {
           </div>
         </div>
 
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">EMI burden</div>
-          <div className="font-bold text-navy-950 mt-0.5">
+          <div className="break-words font-semibold tabular-nums text-navy-950 mt-0.5">
             {formatTwinMetric('percent', emi.baseline)} →{' '}
             {formatTwinMetric('percent', emi.scenario)}
           </div>
@@ -585,20 +588,20 @@ function SavedComparisonPanel({ data }) {
       </div>
 
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Months to goal</div>
           <div className="font-semibold text-navy-900 mt-0.5">
             {formatTwinMetric('months', goalMonths.baseline)} →{' '}
             {formatTwinMetric('months', goalMonths.scenario)}
           </div>
         </div>
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Recommendations added</div>
           <div className="font-semibold text-navy-900 mt-0.5">
             {comparison.recommendations.added.length}
           </div>
         </div>
-        <div className="rounded-lg bg-white border border-slate-100 p-3">
+        <div className="rounded-lg bg-surface border border-slate-100 p-3">
           <div className="text-slate-500">Recommendations resolved</div>
           <div className="font-semibold text-navy-900 mt-0.5">
             {comparison.recommendations.resolved.length}
@@ -607,7 +610,7 @@ function SavedComparisonPanel({ data }) {
       </div>
 
       {baselineResult?.metrics && scenarioResult?.metrics && (
-        <p className="mt-3 text-[11px] text-slate-500">
+        <p className="mt-3 text-xs text-slate-500">
           Baseline surplus {formatINR(baselineResult.metrics.monthlySurplus)} ·
           Scenario surplus {formatINR(scenarioResult.metrics.monthlySurplus)}.
           Results are estimates, not predictions.
@@ -907,21 +910,11 @@ export default function DigitalTwinPage() {
     compareBaselineId !== compareScenarioId;
 
   return (
-    <div className="space-y-6">
+    <div className="wg-page wg-scenarios">
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-genie-700 uppercase tracking-wider mb-1">
-          <FlaskConical className="w-3.5 h-3.5" />
-          <span>Try changes safely before you make them</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
-          What-if Planner
-        </h1>
-        <p className="text-sm text-slate-600 mt-0.5 max-w-3xl">
-          See what would happen to your savings if something changes: a pay
-          rise, a new EMI, higher rent or a one-time expense. Your real numbers
-          stay untouched. Each &ldquo;what-if&rdquo; is calculated separately
-          and shows exactly how it was worked out.
-        </p>
+        <WorkspaceHeading section="Plan my money / Scenarios" title="What-if Planner">
+            Compare a change in income or spending with your current numbers. Your saved baseline stays unchanged.
+          </WorkspaceHeading>
       </div>
 
       <Card className="border-genie-200 bg-genie-50/60">
@@ -942,9 +935,70 @@ export default function DigitalTwinPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-2 space-y-5">
-          <Card>
+      {baselineReady && preview && (
+                  <Card className="wg-focal wg-route-jewel grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:relative lg:isolate lg:overflow-hidden">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="text-xs font-semibold tracking-normal text-genie-700">
+                          Scenario result
+                        </div>
+                        <Badge variant="green" size="xs">
+                          Estimate
+                        </Badge>
+                        {previewLoading && (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-genie-600" />
+                        )}
+                      </div>
+                      <p className="text-sm text-muted">Monthly surplus</p>
+                      <h2 className={`wg-result-value wg-route-display mt-1 ${metrics.monthlySurplus >= 0 ? 'text-data-positive' : 'text-data-negative'}`}>
+                        {formatINR(metrics.monthlySurplus)}
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        As of {formatTwinDate(preview.asOfDate)}. All amounts in
+                        INR. Twin version {preview.twinVersion}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-start gap-2 lg:border-l lg:border-rule lg:pl-5">
+                      <Badge
+                        variant={twinToneForSurplus(metrics.monthlySurplus)}
+                        size="sm"
+                      >
+                        <TrendingUp className="w-3.5 h-3.5" />
+                        <span>
+                          Savings rate{' '}
+                          {formatTwinMetric('percent', metrics.savingsRatePct)}
+                        </span>
+                      </Badge>
+                      <Badge variant="amber" size="sm">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>
+                          Coverage{' '}
+                          {formatTwinMetric(
+                            'months',
+                            metrics.mandatoryOutflowCoverageMonths
+                          )}
+                        </span>
+                      </Badge>
+                    </div>
+                  </Card>
+      )}
+          {!baselineReady && (
+            <Card className="p-4 border-genie-200 bg-genie-50/50 flex flex-wrap items-start gap-3">
+              <div className="w-9 h-9 shrink-0 rounded-control bg-genie-50 flex items-center justify-center text-action lg:bg-gradient-to-br lg:from-surface-raised lg:to-surface lg:shadow-[inset_0_0_0_1px_var(--wg-route-scenario-icon-inner-rim),inset_0_1px_0_var(--wg-route-scenario-icon-top-light)] forced-colors:shadow-none">
+                <FlaskConical className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 flex-1"><h3 className="text-base font-semibold text-ink mb-1">
+                Enter your baseline numbers
+              </h3>
+              <p className="text-sm text-muted">
+                Income, monthly expenses, and accessible savings are required.
+                The What-if Planner then updates the result as you type.
+              </p></div>
+            </Card>
+          )}
+      <div className={`grid grid-cols-1 gap-5 ${baselineReady ? 'xl:grid-cols-[minmax(0,.9fr)_minmax(0,1.25fr)]' : 'max-w-4xl xl:max-w-none'}`}>
+        <div className={`min-w-0 space-y-5 ${!baselineReady ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-start xl:gap-5 xl:space-y-0' : ''}`}>
+          <Card className="wg-route-toolwell lg:bg-surface lg:shadow-[inset_0_1px_0_var(--wg-route-worksheet-rim),0_8px_22px_-20px_var(--wg-route-worksheet-elevation)] forced-colors:shadow-none">
             <div className="flex items-start justify-between gap-2 mb-4">
               <div className="flex items-center gap-2">
                 <Wallet className="w-4 h-4 text-genie-700" />
@@ -961,13 +1015,13 @@ export default function DigitalTwinPage() {
                 type="button"
                 onClick={handleUseLatestAssessment}
                 disabled={!latestAssessment?.inputs}
-                className="shrink-0 text-xs font-semibold text-genie-700 hover:text-genie-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="shrink-0 text-xs font-semibold text-genie-700 hover:text-genie-900 disabled:opacity-50 disabled:cursor-not-allowed lg:rounded-control lg:enabled:hover:text-ink motion-safe:lg:transition-colors"
               >
                 Use my latest check-up
               </button>
             </div>
 
-            <div className="space-y-4">
+            <div className={`space-y-4 ${!baselineReady ? "min-[1440px]:grid min-[1440px]:grid-cols-2 min-[1440px]:items-start min-[1440px]:gap-x-3 min-[1440px]:gap-y-4 min-[1440px]:space-y-0" : ""}`}>
               <NumberField
                 id="baselineIncome"
                 label="Monthly income (₹)"
@@ -996,7 +1050,7 @@ export default function DigitalTwinPage() {
               <div>
                 <label
                   htmlFor="baselineGoal"
-                  className="block text-xs font-semibold text-navy-900 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-navy-900"
                 >
                   Financial goal <span className="text-rose-600">*</span>
                 </label>
@@ -1004,7 +1058,7 @@ export default function DigitalTwinPage() {
                   id="baselineGoal"
                   value={baselineForm.goal}
                   onChange={(event) => updateBaseline('goal', event.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                  className="wg-field"
                 >
                   {ASSESSMENT_GOAL_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -1014,13 +1068,13 @@ export default function DigitalTwinPage() {
                 </select>
               </div>
 
-              <div className="pt-3 border-t border-slate-100">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              <div className="pt-3 border-t border-slate-100 xl:col-span-full">
+                <h3 className="text-xs font-bold tracking-normal text-slate-500 mb-3">
                   Optional: for a more exact result
                 </h3>
 
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 min-[450px]:grid-cols-2 gap-3">
                     <NumberField
                       id="baselineEmi"
                       label="EMI payments (₹)"
@@ -1054,7 +1108,7 @@ export default function DigitalTwinPage() {
                     <span>My monthly expenses already include EMI payments</span>
                   </label>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 min-[450px]:grid-cols-2 gap-3">
                     <NumberField
                       id="baselineTarget"
                       label="Goal target (₹)"
@@ -1089,13 +1143,13 @@ export default function DigitalTwinPage() {
             </div>
           </Card>
 
-          <Card>
+          <Card className="wg-route-toolwell wg-route-change lg:border-action/25 lg:bg-gradient-to-br lg:from-surface-raised lg:via-surface lg:to-surface lg:shadow-[inset_0_1px_0_var(--wg-route-scenario-change-reflection),0_12px_28px_-22px_var(--wg-route-overlay-elevation)] forced-colors:shadow-none">
             <div className="flex items-start justify-between gap-2 mb-4">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-genie-700" />
                 <div>
                   <h2 className="text-base font-bold text-navy-950">
-                    What if...?
+                    What if?
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Fill in only what you want to change.
@@ -1105,13 +1159,13 @@ export default function DigitalTwinPage() {
               <button
                 type="button"
                 onClick={handleResetScenario}
-                className="shrink-0 text-xs font-semibold text-slate-600 hover:text-navy-900"
+                className="shrink-0 text-xs font-semibold text-slate-600 hover:text-navy-900 lg:rounded-control lg:hover:text-action motion-safe:lg:transition-colors"
               >
                 Clear changes
               </button>
             </div>
 
-            <div className="space-y-4">
+            <div className={`space-y-4 ${!baselineReady ? "min-[1440px]:grid min-[1440px]:grid-cols-2 min-[1440px]:items-start min-[1440px]:gap-x-3 min-[1440px]:gap-y-4 min-[1440px]:space-y-0 xl:[&>*:last-child]:col-span-full" : ""}`}>
               <NumberField
                 id="scenarioIncome"
                 label="Monthly income (₹)"
@@ -1171,7 +1225,7 @@ export default function DigitalTwinPage() {
             </div>
           </Card>
 
-          <Card>
+          <Card className={!baselineReady ? 'xl:col-span-2 xl:border-x-0 xl:rounded-none xl:bg-transparent xl:px-0' : ''}>
             <div className="flex items-center gap-2 mb-3">
               <Save className="w-4 h-4 text-genie-700" />
               <h2 className="text-base font-bold text-navy-950">
@@ -1179,11 +1233,11 @@ export default function DigitalTwinPage() {
               </h2>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-3">
+            <form onSubmit={handleSave} className={`space-y-3 ${!baselineReady ? "xl:max-w-2xl" : ""}`}>
               <div>
                 <label
                   htmlFor="scenarioName"
-                  className="block text-xs font-semibold text-navy-900 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-navy-900"
                 >
                   Give it a name <span className="text-rose-600">*</span>
                 </label>
@@ -1194,7 +1248,7 @@ export default function DigitalTwinPage() {
                   value={scenarioName}
                   onChange={(event) => setScenarioName(event.target.value)}
                   placeholder="e.g. Job loss + medical bill"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                  className="wg-field"
                 />
               </div>
 
@@ -1222,10 +1276,10 @@ export default function DigitalTwinPage() {
                 ) : (
                   <Save className="w-4 h-4" />
                 )}
-                <span>{saving ? 'Saving...' : 'Save'}</span>
+                <span>{saving ? 'Saving…' : 'Save'}</span>
               </button>
 
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Saving keeps your numbers, your changes and the result, so you
                 can open or compare it later.
               </p>
@@ -1233,21 +1287,8 @@ export default function DigitalTwinPage() {
           </Card>
         </div>
 
-        <div className="lg:col-span-3 space-y-5">
-          {!baselineReady ? (
-            <Card className="p-10 text-center border-dashed border-2 border-slate-200 bg-slate-50/50">
-              <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400 mb-4">
-                <FlaskConical className="w-7 h-7" />
-              </div>
-              <h3 className="text-lg font-bold text-navy-900 mb-1">
-                Enter your baseline numbers
-              </h3>
-              <p className="text-sm text-slate-500 max-w-md mx-auto">
-                Income, monthly expenses, and accessible savings are required.
-                The What-if Planner then updates the result as you type.
-              </p>
-            </Card>
-          ) : (
+        {baselineReady && (
+        <div className="min-w-0 space-y-5">
             <>
               {previewError && (
                 <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 text-xs text-rose-800 flex items-start gap-2">
@@ -1259,60 +1300,19 @@ export default function DigitalTwinPage() {
               {previewLoading && !preview ? (
                 <Card className="p-10 flex items-center justify-center gap-2 text-sm text-slate-500">
                   <Loader2 className="w-4 h-4 animate-spin text-genie-600" />
-                  <span>Calculating baseline and scenario...</span>
+                  <span>Calculating baseline and scenario…</span>
                 </Card>
               ) : preview ? (
                 <>
-                  <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-genie-700">
-                          Scenario result
-                        </div>
-                        <Badge variant="green" size="xs">
-                          Estimate
-                        </Badge>
-                        {previewLoading && (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-genie-600" />
-                        )}
-                      </div>
-                      <h2 className="text-xl font-extrabold text-navy-950">
-                        {formatINR(metrics.monthlySurplus)} monthly surplus
-                      </h2>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        As of {formatTwinDate(preview.asOfDate)} • All amounts in
-                        INR • Twin version {preview.twinVersion}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge
-                        variant={twinToneForSurplus(metrics.monthlySurplus)}
-                        size="sm"
-                      >
-                        <TrendingUp className="w-3.5 h-3.5" />
-                        <span>
-                          Savings rate{' '}
-                          {formatTwinMetric('percent', metrics.savingsRatePct)}
-                        </span>
-                      </Badge>
-                      <Badge variant="amber" size="sm">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>
-                          Coverage{' '}
-                          {formatTwinMetric(
-                            'months',
-                            metrics.mandatoryOutflowCoverageMonths
-                          )}
-                        </span>
-                      </Badge>
-                    </div>
-                  </Card>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                  <div className="min-w-0">
                     <ChangedAssumptionsNote changes={changedAssumptions} />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <section className="min-w-0 rounded-panel border border-rule bg-surface" aria-label="Metric comparisons">
+                    <h2 className="px-4 py-3 text-lg font-semibold text-ink border-b border-rule">Compare baseline and scenario</h2>
+                    <div className="divide-y divide-navy-200">
                     {comparisonMetrics.map((item) => (
                       <MetricComparisonCard
                         key={item.key}
@@ -1323,6 +1323,7 @@ export default function DigitalTwinPage() {
                       />
                     ))}
                   </div>
+                  </section>
 
                   <GoalProjectionPanel preview={preview} />
 
@@ -1402,15 +1403,15 @@ export default function DigitalTwinPage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-3 text-[11px] text-slate-500 leading-relaxed">
+                    <p className="mt-3 text-xs text-slate-500 leading-relaxed">
                       {preview.scenario.disclaimer}
                     </p>
                   </Card>
                 </>
               ) : null}
             </>
-          )}
         </div>
+        )}
       </div>
 
       <section aria-labelledby="saved-scenarios-heading">
@@ -1452,7 +1453,7 @@ export default function DigitalTwinPage() {
             <div>
               <label
                 htmlFor="compareBaseline"
-                className="block text-xs font-semibold text-navy-900 mb-1"
+                className="mb-1.5 block text-sm font-medium text-navy-900"
               >
                 First what-if
               </label>
@@ -1460,7 +1461,7 @@ export default function DigitalTwinPage() {
                 id="compareBaseline"
                 value={compareBaselineId}
                 onChange={(event) => setCompareBaselineId(event.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               >
                 <option value="">Choose a scenario</option>
                 {scenarios.map((scenario) => (
@@ -1474,7 +1475,7 @@ export default function DigitalTwinPage() {
             <div>
               <label
                 htmlFor="compareScenario"
-                className="block text-xs font-semibold text-navy-900 mb-1"
+                className="mb-1.5 block text-sm font-medium text-navy-900"
               >
                 Second what-if
               </label>
@@ -1482,7 +1483,7 @@ export default function DigitalTwinPage() {
                 id="compareScenario"
                 value={compareScenarioId}
                 onChange={(event) => setCompareScenarioId(event.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               >
                 <option value="">Choose a scenario</option>
                 {scenarios.map((scenario) => (
@@ -1503,7 +1504,7 @@ export default function DigitalTwinPage() {
               ) : (
                 <Target className="w-4 h-4" />
               )}
-              <span>{comparing ? 'Comparing...' : 'Compare'}</span>
+              <span>{comparing ? 'Comparing…' : 'Compare'}</span>
             </button>
           </form>
 
@@ -1520,7 +1521,7 @@ export default function DigitalTwinPage() {
         {userDataLoading ? (
           <Card className="p-8 flex items-center justify-center gap-2 text-sm text-slate-500">
             <Loader2 className="w-4 h-4 animate-spin text-genie-600" />
-            <span>Loading your saved scenarios...</span>
+            <span>Loading your saved scenarios…</span>
           </Card>
         ) : scenarios.length === 0 ? (
           <Card className="p-8 text-center border-dashed border-2 border-slate-200 bg-slate-50/50">
@@ -1563,7 +1564,7 @@ export default function DigitalTwinPage() {
 
                     <div className="flex items-center justify-between sm:justify-end gap-4">
                       <div className="text-right text-xs">
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-xs text-slate-400">
                           Monthly surplus
                         </div>
                         <div className="font-bold text-navy-900">
@@ -1633,7 +1634,7 @@ export default function DigitalTwinPage() {
           <div>
             <label
               htmlFor="renameScenario"
-              className="block text-xs font-semibold text-navy-900 mb-1"
+              className="mb-1.5 block text-sm font-medium text-navy-900"
             >
               Scenario name
             </label>
@@ -1643,7 +1644,7 @@ export default function DigitalTwinPage() {
               maxLength={120}
               value={renameValue}
               onChange={(event) => setRenameValue(event.target.value)}
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+              className="wg-field"
             />
           </div>
 
@@ -1673,7 +1674,7 @@ export default function DigitalTwinPage() {
               ) : (
                 <Pencil className="w-4 h-4" />
               )}
-              <span>{renaming ? 'Renaming...' : 'Rename'}</span>
+              <span>{renaming ? 'Renaming…' : 'Rename'}</span>
             </button>
           </div>
         </form>

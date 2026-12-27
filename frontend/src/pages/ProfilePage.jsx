@@ -1,3 +1,5 @@
+import './route-material.css';
+import WorkspaceHeading from '../components/layout/WorkspaceHeading';
 import React, { useEffect, useState } from 'react';
 import {
   User,
@@ -81,43 +83,36 @@ export default function ProfilePage() {
   const name = profile?.displayName || email.split('@')[0] || 'WealthGenie user';
 
   return (
-    <div className="space-y-6">
+    <div className="wg-page wg-profile">
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-genie-700 uppercase tracking-wider mb-1">
-          <User className="w-3.5 h-3.5" />
-          <span>Your account</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
-          Profile
-        </h1>
-        <p className="text-sm text-slate-600 mt-0.5">
-          Your name, email and a summary of what you have saved.
-        </p>
+        <WorkspaceHeading section="Account / Settings" title="Profile">
+            Manage your profile details and see what you have saved.
+          </WorkspaceHeading>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-1">
-          <div className="flex flex-col items-center text-center">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,.8fr)_minmax(0,1.4fr)] items-start gap-5">
+        <Card className="wg-focal wg-route-jewel wg-account-record">
+          <div className="flex flex-col items-start text-left xl:grid xl:grid-cols-[auto_minmax(0,1fr)] xl:items-start xl:gap-x-4 xl:gap-y-1">
             {profile?.avatarUrl ? (
               <img
                 src={profile.avatarUrl}
                 alt={name}
-                className="w-20 h-20 rounded-full object-cover border border-slate-200"
+                className="w-16 h-16 rounded-md object-cover border border-slate-200 xl:row-span-3"
               />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-navy-900 text-white flex items-center justify-center text-xl font-bold">
+              <div className="w-16 h-16 rounded-md bg-genie-900 text-white flex items-center justify-center text-xl font-bold xl:row-span-3">
                 {initials(name, email)}
               </div>
             )}
-            <h2 className="text-lg font-bold text-navy-950 mt-3">{name}</h2>
+            <h2 className="mt-3 break-words text-xl font-semibold text-navy-950 xl:mt-0 xl:min-w-0">{name}</h2>
             <p className="text-xs text-slate-500 break-all">{email}</p>
-            <Badge variant="green" size="xs" className="mt-3">
+            <Badge variant="green" size="xs" className="mt-3 xl:mt-1 xl:justify-self-start">
               <ShieldCheck className="w-3 h-3" />
-              <span>Verified account</span>
+              <span>Signed in</span>
             </Badge>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-slate-100 space-y-3 text-xs">
+          <div className="mt-5 pt-4 border-t border-slate-100 space-y-3 text-xs xl:pt-1 xl:space-y-0 xl:divide-y xl:divide-surface-line xl:[&>div]:py-2.5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-slate-500 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" />
@@ -155,8 +150,8 @@ export default function ProfilePage() {
           </button>
         </Card>
 
-        <Card className="lg:col-span-2">
-          <h2 className="text-base font-bold text-navy-950 mb-1">
+        <Card className="wg-route-toolwell">
+          <h2 className="text-xl font-semibold text-ink mb-1">
             Edit profile
           </h2>
           <p className="text-xs text-slate-500 mb-5">
@@ -173,7 +168,7 @@ export default function ProfilePage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="profileEmail" className="block text-xs font-semibold text-navy-900 mb-1">
+              <label htmlFor="profileEmail" className="mb-1.5 block text-sm font-medium text-navy-900">
                 Email address
               </label>
               <div className="relative">
@@ -189,7 +184,7 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label htmlFor="profileDisplayName" className="block text-xs font-semibold text-navy-900 mb-1">
+              <label htmlFor="profileDisplayName" className="mb-1.5 block text-sm font-medium text-navy-900">
                 Display name
               </label>
               <input
@@ -199,12 +194,12 @@ export default function ProfilePage() {
                 maxLength={80}
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               />
             </div>
 
             <div>
-              <label htmlFor="profileAvatarUrl" className="block text-xs font-semibold text-navy-900 mb-1">
+              <label htmlFor="profileAvatarUrl" className="mb-1.5 block text-sm font-medium text-navy-900">
                 Avatar URL (optional)
               </label>
               <input
@@ -213,7 +208,7 @@ export default function ProfilePage() {
                 value={avatarUrl}
                 onChange={(event) => setAvatarUrl(event.target.value)}
                 placeholder="https://example.com/avatar.jpg"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-genie-500"
+                className="wg-field"
               />
             </div>
 

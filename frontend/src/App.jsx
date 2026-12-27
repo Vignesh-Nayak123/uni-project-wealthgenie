@@ -36,8 +36,8 @@ function getInitialTab() {
 
 function FullScreenLoader({ label }) {
   return (
-    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-3 text-slate-500">
-      <Loader2 className="w-6 h-6 animate-spin text-genie-600" />
+    <div role="status" className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-3 text-slate-500">
+      <Loader2 aria-hidden="true" className="w-6 h-6 animate-spin text-genie-600" />
       <p className="text-sm font-medium">{label}</p>
     </div>
   );
@@ -45,9 +45,9 @@ function FullScreenLoader({ label }) {
 
 function PageLoader() {
   return (
-    <div className="flex items-center justify-center gap-2 py-24 text-sm text-slate-500">
-      <Loader2 className="w-5 h-5 animate-spin text-genie-600" />
-      Loading...
+    <div role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-slate-500">
+      <Loader2 aria-hidden="true" className="w-5 h-5 animate-spin text-genie-600" />
+      Loading…
     </div>
   );
 }
@@ -85,7 +85,7 @@ export default function App() {
     if (!VALID_TABS.includes(tabId)) return;
     setActiveTab(tabId);
     window.location.hash = tabId;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
   const handleOpenLesson = (conceptId) => {
@@ -94,7 +94,7 @@ export default function App() {
   };
 
   if (loading) {
-    return <FullScreenLoader label="Restoring your session..." />;
+    return <FullScreenLoader label="Restoring your session…" />;
   }
 
   // Protected application: unauthenticated visitors only see the auth screen.
@@ -103,10 +103,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-navy-900 flex flex-col md:flex-row">
+    <div className="wg-workspace min-h-screen bg-canvas text-navy-900 flex flex-col md:flex-row">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-elevated"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-elevated"
       >
         Skip to main content
       </a>
@@ -120,8 +120,10 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col md:pl-64 min-w-0">
+      <div className="flex-1 flex flex-col md:pl-56 min-w-0 xl:pl-[15.5rem]">
         <TopNav
+          activeTab={activeTab}
+          mobileOpen={mobileMenuOpen}
           onToggleMobileSidebar={() => setMobileMenuOpen((prev) => !prev)}
           onNavigate={handleSelectTab}
           onOpenLesson={handleOpenLesson}
@@ -130,7 +132,7 @@ export default function App() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full focus:outline-none"
+          className="flex-1 py-4 sm:py-7 px-4 sm:px-6 xl:px-8 max-w-[92rem] mx-auto w-full focus:outline-none"
         >
           <Suspense fallback={<PageLoader />}>
             {activeTab === 'home' && (
@@ -162,7 +164,7 @@ export default function App() {
           </Suspense>
         </main>
 
-        <footer className="mt-auto border-t border-slate-200 bg-white py-6 px-4 sm:px-6 lg:px-8">
+        <footer className="mt-auto border-t border-rule bg-canvas-subtle py-4 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-navy-900">WealthGenie</span>

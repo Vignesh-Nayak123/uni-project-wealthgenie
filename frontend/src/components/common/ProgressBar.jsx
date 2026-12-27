@@ -1,4 +1,5 @@
 import React from 'react';
+import './common-material.css';
 
 /**
  * Accessible ProgressBar with aria attributes, label options, and smooth transitions
@@ -12,20 +13,31 @@ export default function ProgressBar({
   size = 'md',
   className = '',
 }) {
-  const percentage = Math.min(100, Math.max(0, Math.round((value / max) * 100)));
+  const numericValue = Number(value);
+  const numericMax = Number(max);
+  const hasValidRange = Number.isFinite(numericValue) && Number.isFinite(numericMax) && numericMax > 0;
+  // The visual bar is bounded at its target, even when actual saved amounts
+  // exceed the target. Expose that same valid range to assistive technology,
+  // without changing the caller's amount or the displayed financial totals.
+  const boundedValue = hasValidRange ? Math.min(numericMax, Math.max(0, numericValue)) : undefined;
+  const percentage = hasValidRange ? Math.min(100, Math.max(0, Math.round((numericValue / numericMax) * 100))) : 0;
+  const valueText = hasValidRange && numericValue > numericMax
+    ? '100% complete; target exceeded'
+    : undefined;
+  const progressLabel = label || 'Progress bar';
 
   const sizeClasses = {
     sm: 'h-1.5',
-    md: 'h-2.5',
-    lg: 'h-3.5',
+    md: 'h-2',
+    lg: 'h-3',
   };
 
   const colorClasses = {
-    genie: 'bg-genie-600',
-    emerald: 'bg-emerald-600',
-    blue: 'bg-blue-600',
-    indigo: 'bg-indigo-600',
-    amber: 'bg-amber-500',
+    genie: 'bg-data-blue',
+    emerald: 'bg-data-positive',
+    blue: 'bg-data-secondary',
+    indigo: 'bg-data-violet',
+    amber: 'bg-data-gold',
   };
 
   const barColor = colorClasses[color] || colorClasses.genie;
@@ -35,20 +47,21 @@ export default function ProgressBar({
       {(label || showPercentage) && (
         <div className="flex items-center justify-between text-xs font-medium text-navy-700 mb-1.5">
           <span>{label}</span>
-          {showPercentage && <span className="text-navy-900 font-semibold">{percentage}%</span>}
+          {showPercentage && <span className="wg-number text-navy-900 font-semibold">{hasValidRange ? `${percentage}%` : 'Unavailable'}</span>}
         </div>
       )}
       <div
-        className={`w-full bg-slate-100 rounded-full overflow-hidden ${sizeClasses[size]}`}
+        className={`wg-material-progress w-full bg-slate-100 rounded-sm overflow-hidden ${sizeClasses[size]}`}
         role="progressbar"
-        aria-valuenow={value}
+        aria-valuenow={boundedValue}
         aria-valuemin={0}
-        aria-valuemax={max}
-        aria-label={label || 'Progress bar'}
+        aria-valuemax={hasValidRange ? numericMax : undefined}
+        aria-valuetext={valueText}
+        aria-label={hasValidRange ? progressLabel : `${progressLabel} (progress unavailable)`}
       >
         <div
-          className={`${sizeClasses[size]} rounded-full transition-all duration-500 ease-out ${barColor}`}
-          style={{ width: `${percentage}%` }}
+          className={`${sizeClasses[size]} wg-material-progress-fill rounded-sm ease-out ${barColor}`}
+          style={{ width: `${percentage}%`, '--wg-progress-ratio': percentage / 100 }}
         />
       </div>
     </div>

@@ -1,3 +1,4 @@
+import './dashboard-composition.css';
 import React from 'react';
 import {
   Target,
@@ -27,21 +28,21 @@ const iconMap = {
 
 export default function GoalProgressCard({ goals = [], onNavigate, onOpenNewGoalModal }) {
   return (
-    <Card className="flex flex-col h-full">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+    <Card className="flex min-w-0 flex-col xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none">
+      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-surface-line pb-4 xl:pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-genie-50 text-genie-700 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-genie-50 text-genie-700 flex items-center justify-center lg:rounded-[.65rem] lg:border lg:border-action/25 lg:bg-gradient-to-br lg:from-surface-raised lg:to-surface lg:text-action wg-dash-icon-depth forced-colors:shadow-none" aria-hidden="true">
             <Target className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-navy-950">My savings goals</h3>
-            <p className="text-xs text-slate-500">How close you are to each goal</p>
+            <h3 className="text-lg font-semibold tracking-tight text-ink">My savings goals</h3>
+            <p className="text-[13px] text-muted">How close you are to each goal</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('goals')}
-          className="shrink-0 whitespace-nowrap text-xs font-semibold text-genie-700 hover:text-genie-900 inline-flex items-center gap-1 group"
+          className="shrink-0 inline-flex min-h-11 whitespace-nowrap items-center text-[13px] font-semibold text-genie-700 hover:text-genie-900 inline-flex items-center gap-1 group lg:rounded-control lg:px-2 lg:-mr-2 lg:hover:bg-action/10 motion-safe:xl:transition-[color,background-color,box-shadow] wg-dash-link-edge"
         >
           <span>All goals</span>
           <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -49,13 +50,13 @@ export default function GoalProgressCard({ goals = [], onNavigate, onOpenNewGoal
       </div>
 
       {goals.length === 0 ? (
-        <div className="text-center py-8">
+        <div className="py-4">
           <p className="text-sm font-medium text-navy-900">No goals yet</p>
-          <p className="mt-1 text-xs text-slate-500">Saving is easier when you know what it is for.</p>
+          <p className="mt-1 text-[13px] text-muted">Saving is easier when you know what it is for.</p>
           <button
             type="button"
             onClick={onOpenNewGoalModal}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-genie-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-genie-700"
+            className="wg-action-secondary mt-4 lg:hover:border-action wg-dash-secondary-glint"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add my first goal</span>
@@ -74,29 +75,28 @@ export default function GoalProgressCard({ goals = [], onNavigate, onOpenNewGoal
             return (
               <div
                 key={goal.id}
-                className="p-3.5 rounded-lg border border-slate-100 hover:border-slate-200 transition-colors bg-slate-50/40"
+                className="min-w-0 border-b border-surface-line py-3 last:border-b-0"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-md bg-white border border-slate-200 flex items-center justify-center text-navy-700 shrink-0">
+                <div className="mb-2 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(6.25rem,auto)] items-start gap-x-3 gap-y-2">
+                  <div className="flex min-w-0 items-start gap-2">
+                    <div className="w-7 h-7 rounded-md bg-white border border-slate-200 flex items-center justify-center text-navy-700 shrink-0 lg:rounded-[.65rem] lg:border lg:border-action/25 lg:bg-gradient-to-br lg:from-surface-raised lg:to-surface lg:text-action wg-dash-icon-depth forced-colors:shadow-none" aria-hidden="true">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
-                    <div className="truncate">
-                      <div className="text-sm font-semibold text-navy-900 truncate">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">
                         {goal.title}
                       </div>
-                      <div className="text-[11px] text-slate-500 flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                         <span>{goal.category}</span>
-                        <span>•</span>
-                        <span>Target: {formatGoalDate(goal.targetDate)}</span>
+                        <span className="inline-flex min-w-0 items-baseline gap-1.5"><span aria-hidden="true">•</span><span>Target: {formatGoalDate(goal.targetDate)}</span></span>
                       </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-xs font-bold text-navy-900">
+                  <div className="min-w-0 max-w-[11rem] text-right tabular-nums [overflow-wrap:anywhere]">
+                    <span className="text-sm font-semibold text-ink">
                       {formatINR(goal.currentAmount)}
                     </span>
-                    <span className="text-[11px] text-slate-400 block">
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted">
                       of {formatINR(goal.targetAmount)}
                     </span>
                   </div>
@@ -108,10 +108,11 @@ export default function GoalProgressCard({ goals = [], onNavigate, onOpenNewGoal
                   color={style.color}
                   size="sm"
                   showPercentage={false}
+                  className="lg:[&_[role=progressbar]]:h-2 lg:[&_[role=progressbar]]:rounded-full lg:[&_[role=progressbar]]:bg-surface-raised wg-dash-progress-track lg:[&_[role=progressbar]>div]:h-full lg:[&_[role=progressbar]>div]:rounded-full wg-dash-progress-fill forced-colors:[&_[role=progressbar]]:shadow-none forced-colors:[&_[role=progressbar]>div]:shadow-none"
                 />
-                <div className="flex justify-between items-center text-[11px] text-slate-500 mt-1.5">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                   <span className="font-medium text-genie-700">{percentage}% saved</span>
-                  <span>{formatINR(remaining)} to go</span>
+                  <span className="ml-auto text-right tabular-nums [overflow-wrap:anywhere]">{formatINR(remaining)} to go</span>
                 </div>
               </div>
             );
@@ -119,12 +120,12 @@ export default function GoalProgressCard({ goals = [], onNavigate, onOpenNewGoal
         </div>
       )}
 
-      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-        <span className="text-xs text-slate-500">Saving for something new?</span>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-surface-line pt-3">
+        <span className="text-[13px] text-muted">Saving for something new?</span>
         <button
           type="button"
           onClick={onOpenNewGoalModal}
-          className="text-xs font-semibold text-navy-800 hover:text-navy-950 inline-flex items-center gap-1"
+          className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-muted hover:text-ink hover:underline lg:rounded-control lg:px-2 lg:-mr-2 lg:hover:bg-action/10 motion-safe:xl:transition-[color,background-color,box-shadow] wg-dash-link-edge"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add goal</span>

@@ -1,3 +1,4 @@
+import './dashboard-composition.css';
 import React from 'react';
 import { BookOpen, Clock, ArrowUpRight, ArrowRight, PartyPopper, Loader2 } from 'lucide-react';
 import Card from '../common/Card';
@@ -20,21 +21,21 @@ export default function RecommendedLessons({
   const allDone = total > 0 && done === total;
 
   return (
-    <Card className="flex flex-col h-full">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+    <Card className="flex min-w-0 flex-col xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none">
+      <div className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-surface-line pb-4 xl:mb-3 xl:pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-genie-50 text-genie-800 flex items-center justify-center lg:rounded-[.65rem] lg:border lg:border-action/25 lg:bg-gradient-to-br lg:from-surface-raised lg:to-surface lg:text-action wg-dash-icon-depth forced-colors:shadow-none" aria-hidden="true">
             <BookOpen className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-navy-950">Continue learning</h3>
-            <p className="text-xs text-slate-500">Short lessons, a few minutes each</p>
+            <h3 className="text-lg font-semibold tracking-tight text-ink">Continue learning</h3>
+            <p className="text-[13px] text-muted">Short lessons, a few minutes each</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('learn')}
-          className="shrink-0 whitespace-nowrap text-xs font-semibold text-genie-700 hover:text-genie-900 inline-flex items-center gap-1 group"
+          className="shrink-0 min-h-11 whitespace-nowrap text-[13px] font-semibold text-genie-700 hover:text-genie-900 inline-flex items-center gap-1 group lg:rounded-control lg:px-2 lg:-mr-2 lg:hover:bg-action/10 motion-safe:xl:transition-[color,background-color,box-shadow] wg-dash-link-edge"
         >
           <span>All lessons</span>
           <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -44,7 +45,7 @@ export default function RecommendedLessons({
       {loading ? (
         <div className="flex flex-1 items-center justify-center gap-2 py-10 text-sm text-slate-500">
           <Loader2 className="w-4 h-4 animate-spin text-genie-600" />
-          Loading your lessons...
+          Loading your lessons…
         </div>
       ) : total === 0 ? (
         <div className="flex-1 py-8 text-center text-sm text-slate-500">
@@ -65,11 +66,11 @@ export default function RecommendedLessons({
             size="sm"
             label={`${done} of ${total} lessons finished`}
             showPercentage
-            className="mb-4"
+            className="mb-4 lg:[&_[role=progressbar]]:h-2 lg:[&_[role=progressbar]]:rounded-full lg:[&_[role=progressbar]]:bg-surface-raised wg-dash-progress-track lg:[&_[role=progressbar]>div]:h-full lg:[&_[role=progressbar]>div]:rounded-full wg-dash-progress-fill forced-colors:[&_[role=progressbar]]:shadow-none forced-colors:[&_[role=progressbar]>div]:shadow-none"
           />
 
           {allDone ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-genie-50/60 p-6 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center rounded-control bg-surface-raised/50 p-6 text-center">
               <PartyPopper className="h-8 w-8 text-genie-600" />
               <p className="mt-2 text-sm font-semibold text-navy-950">
                 You have finished every lesson.
@@ -79,7 +80,7 @@ export default function RecommendedLessons({
               </p>
             </div>
           ) : (
-            <ul className="space-y-3 flex-1">
+            <ul className="divide-y divide-slate-200 flex-1">
               {nextConcepts.slice(0, 3).map((concept, index) => {
                 const meta = lessons[concept.id];
                 return (
@@ -87,13 +88,13 @@ export default function RecommendedLessons({
                     <button
                       type="button"
                       onClick={() => onOpenLesson(concept.id)}
-                      className="w-full text-left p-3.5 rounded-xl border border-slate-200/80 hover:border-genie-300 bg-white hover:bg-genie-50/40 transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500"
+                      className="w-full rounded-control text-left px-2 py-4 bg-surface hover:bg-surface-raised/65 xl:bg-transparent xl:px-0 transition-colors wg-dash-lesson-edge lg:hover:bg-surface-raised/80 motion-safe:lg:transition-[background-color,box-shadow] group focus:outline-none focus-visible:ring-2 focus-visible:ring-genie-500"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 mb-1 text-[11px] font-medium text-slate-500">
+                          <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
                             {index === 0 && (
-                              <span className="rounded-full bg-genie-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                              <span className="border-l-2 border-genie-700 pl-2 text-xs font-semibold text-genie-800">
                                 Up next
                               </span>
                             )}
@@ -105,11 +106,11 @@ export default function RecommendedLessons({
                               </span>
                             )}
                           </div>
-                          <h4 className="text-sm font-semibold text-navy-900 group-hover:text-genie-800">
+                          <h4 className="text-sm font-semibold text-ink group-hover:text-action">
                             {concept.title}
                           </h4>
                           {meta?.summary && (
-                            <p className="mt-1 text-xs text-slate-500 leading-relaxed line-clamp-2">
+                            <p className="mt-1 text-[13px] text-muted leading-relaxed line-clamp-2">
                               {meta.summary}
                             </p>
                           )}
