@@ -55,13 +55,13 @@ describe('WealthGenie Backend API Endpoints', () => {
     assert.ok(body.error);
   });
 
-  it('POST /api/ai/chat is no longer served (chatbot removed)', async () => {
+  it('POST /api/ai/chat rejects unauthenticated access', async () => {
     const res = await fetch(`${baseUrl}/api/ai/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: 'What is an emergency fund?' }),
     });
-    assert.equal(res.status, 404);
+    assert.ok([401, 503].includes(res.status));
   });
 
   it('GET /api/learn/curriculum should return the prerequisite roadmap', async () => {

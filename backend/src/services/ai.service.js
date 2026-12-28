@@ -89,6 +89,7 @@ function isConfigured(aiConfig) {
 async function requestGemini({
   aiConfig,
   prompt,
+  conversation,
   generationConfig,
   fetchImpl = globalThis.fetch,
 }) {
@@ -105,7 +106,8 @@ async function requestGemini({
       'x-goog-api-key': apiKey,
     },
     body: JSON.stringify({
-      contents: [
+      ...(conversation && { systemInstruction: { parts: [{ text: SYSTEM_TUTOR_PROMPT }] } }),
+      contents: conversation ?? [
         {
           role: 'user',
           parts: [{ text: prompt }],
@@ -139,6 +141,25 @@ async function requestGemini({
     data,
     model,
   };
+}
+
+export async function getTutorResponse(message, history, aiConfig = config, fetchImpl = globalThis.fetch) {
+  if (!isConfigured(aiConfig)) return { status: 'unconfigured' };
+  const conversation = [...history, { role: 'user', content: message }].map(turn => ({
+    role: turn.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: turn.content.trim() }],
+  }));
+  try {
+    const result = await requestGemini({
+      aiConfig, fetchImpl, conversation,
+      generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
+    });
+    const reply = result.ok && extractResponseText(result.data);
+    if (!reply || getFinishReason(result.data) === 'MAX_TOKENS') return { status: 'error' };
+    return { status: 'success', reply, disclaimer: AI_DISCLAIMER };
+  } catch {
+    return { status: 'error' };
+  }
 }
 
 export async function generateLesson(concept, options = {}) {

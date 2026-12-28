@@ -102,7 +102,7 @@ wealthgenie/
 - `frontend/src/components/layout/Sidebar.jsx` & `TopNav.jsx`: Updated texts and badges to reflect Phase 0 India Context.
 - `frontend/src/pages/HomePage.jsx`: Date formatted to `en-IN`.
 - `frontend/src/pages/LearnPage.jsx`: Added Indian curriculum categories (Investing Basics, Budgeting, Cash Management, Tax & Retirement, Financial Safety).
-- `frontend/src/pages/AskGeniePage.jsx`: Completely removed fake client keyword generator; connected to `/api/ai/chat` with honest unconfigured setup state.
+- `frontend/src/components/dashboard/AskGenie.jsx`: Home dashboard tutor with authenticated chat and a missing-key notice.
 - `frontend/src/pages/MyFinancesPage.jsx`: Migrated accounts, expenses, and ledger to Indian instruments with `formatINR`.
 - `frontend/src/pages/ExploreInvestmentsPage.jsx`: Replaced fake APYs with a deterministic SIP calculator and honest empty state for historical index data.
 - `frontend/src/pages/GoalsPage.jsx`: Migrated goals to INR.
