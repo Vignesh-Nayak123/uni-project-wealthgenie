@@ -23,8 +23,11 @@ Returns system status and configuration state.
 
 ## 2. AI Status Endpoint
 
+### `POST /api/ai/chat`
+Requires a Supabase bearer token. Send a message (1–1500 characters) and optionally up to four user/assistant pairs in history, each with role and content. Returns status, reply and disclaimer. Invalid input returns 400, missing configuration 503, and failed model calls 502.
+
 ### `GET /api/ai/status`
-Reports whether optional AI lesson generation (`POST /api/learn/lesson`) is available. The free-form AI chat endpoint (`POST /api/ai/chat`) has been removed; it now returns 404.
+Reports whether a Gemini key is configured. This does not verify live provider access.
 
 **Response (200 OK):**
 ```json

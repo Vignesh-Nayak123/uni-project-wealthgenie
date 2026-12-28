@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ArrowRight,
 } from 'lucide-react';
+import AskGenie from '../components/dashboard/AskGenie';
 import FinancialSummary from '../components/dashboard/FinancialSummary';
 import GoalProgressCard from '../components/dashboard/GoalProgressCard';
 import RecommendedLessons from '../components/dashboard/RecommendedLessons';
@@ -288,6 +289,8 @@ export default function HomePage({ onNavigate, onOpenLesson }) {
         )}
       </section>
       )}
+
+      <AskGenie />
 
       {/* Personalised tip */}
       <section aria-labelledby="daily-insight-heading">
