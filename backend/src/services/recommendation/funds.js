@@ -39,7 +39,7 @@ export const FUND_SCORING_WEIGHTS = Object.freeze({
   dataCompleteness: 0.05,
 });
 
-export const FUND_STAGE_VERSION = '1.0.0';
+export const FUND_STAGE_VERSION = '1.0.1';
 
 /** NAV freshness ceiling for recommending (category COMFORT is not required) */
 export const MAX_NAV_FRESHNESS_DAYS = 30;
@@ -204,10 +204,11 @@ export function scoreFund(fund, effectiveRisk) {
     reason: `Total expense ratio ${ter}% p.a.${hasDirectTer && hasRegularTer ? ` (best of regular ${fund.terRegular}% / direct ${fund.terDirect}%)` : ''}${fund.terDate ? `, as of ${fund.terDate}` : ' (as-of date missing)'} — lower cost directly raises the long-term corpus retained.`,
   };
 
+  // NAV metrics are fractions. Convert to percentage points for the 2-30 and 15-60 scales.
   if (fund.volatilityAnnualized !== null) {
     factors.volatility = {
       weight: FUND_SCORING_WEIGHTS.volatility,
-      factor: Math.max(0, Math.min(1, (30 - fund.volatilityAnnualized) / 28)),
+      factor: Math.max(0, Math.min(1, (30 - fund.volatilityAnnualized * 100) / 28)),
       reason: `Annualized volatility ${(fund.volatilityAnnualized * 100).toFixed(1)}% from real NAV observations (${fund.obsCount} dates).`,
     };
   } else {
@@ -218,7 +219,7 @@ export function scoreFund(fund, effectiveRisk) {
   if (fund.maxDrawdown !== null) {
     factors.maxDrawdown = {
       weight: FUND_SCORING_WEIGHTS.maxDrawdown,
-      factor: Math.max(0, Math.min(1, (60 - fund.maxDrawdown) / 45)),
+      factor: Math.max(0, Math.min(1, (60 - fund.maxDrawdown * 100) / 45)),
       reason: `Worst NAV peak-to-trough decline ${(fund.maxDrawdown * 100).toFixed(1)}% in available history.`,
     };
   } else {
