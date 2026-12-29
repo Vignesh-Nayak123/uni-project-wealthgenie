@@ -186,6 +186,30 @@ describe('transparent scoring (stage 4 — published weights, no return-chasing)
     assert.ok(Math.abs(sum - 1) < 1e-9);
   });
 
+  it('normalizes decimal NAV risk metrics over their respective percentage ranges', () => {
+    const fund = {
+      riskometerLevel: 3, terDirect: 0.7, terRegular: null, positiveRollingYearFraction: 0.8,
+      benchmark: 'B', holdings: null, returnOneYear: 0.1, returnThreeYear: null, returnFiveYear: null,
+    };
+    const score = (volatilityAnnualized, maxDrawdown) =>
+      scoreFund({ ...fund, volatilityAnnualized, maxDrawdown }, 3);
+    for (const [vol, loss, expectedVol, expectedLoss] of [
+      [0, 0, 1, 1],
+      [0.02, 0.15, 1, 1],
+      [0.16, 0.375, 0.5, 0.5],
+      [0.20, 0.35, 10 / 28, 25 / 45],
+      [0.30, 0.60, 0, 0],
+      [1.2, 0.90, 0, 0],
+    ]) {
+      const { factors } = score(vol, loss);
+      assert.ok(Math.abs(factors.volatility.factor - expectedVol) < 1e-12, 'volatility ' + vol);
+      assert.ok(Math.abs(factors.maxDrawdown.factor - expectedLoss) < 1e-12, 'drawdown ' + loss);
+    }
+    const best = score(0.02, 0.15).score;
+    assert.ok(Math.abs(best - score(0.30, 0.15).score - 0.15) < 1e-12);
+    assert.ok(Math.abs(best - score(0.02, 0.60).score - 0.15) < 1e-12);
+  });
+
   it('never lets first-year return enter the score: rules only use risk/cost/stability/completeness', () => {
     const good = scoreFund(
       { riskometerLevel: 4, terDirect: 0.5, terRegular: null, terDate: '2026-10-29', volatilityAnnualized: 0.1, maxDrawdown: 0.2, positiveRollingYearFraction: 0.8, returnOneYear: 0.5, returnThreeYear: null, returnFiveYear: null, benchmark: 'X', obsCount: 400, holdings: null, insufficientHorizons: [] },
