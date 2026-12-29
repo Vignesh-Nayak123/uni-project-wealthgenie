@@ -44,8 +44,7 @@ const NAV_METRIC_COLUMNS = [
 ];
 
 /** Minimal CSV parse: handles quotes, escaped quotes, CRLF, embedded commas. */
-export function parseCsv(text) {
-  const rows = [];
+function* csvRows(text) {
   let row = [];
   let field = '';
   let inQuotes = false;
@@ -71,7 +70,7 @@ export function parseCsv(text) {
       field = '';
     } else if (char === '\n') {
       row.push(field);
-      rows.push(row);
+      yield row;
       row = [];
       field = '';
     } else if (char !== '\r') {
@@ -80,18 +79,33 @@ export function parseCsv(text) {
   }
   if (field !== '' || row.length > 0) {
     row.push(field);
-    rows.push(row);
+    yield row;
   }
-  const headerIndex = rows.findIndex((r) => r.length > 0);
-  const header = rows[headerIndex];
-  const records = [];
-  for (const cells of rows.slice(headerIndex + 1)) {
+}
+
+// Project columns as rows arrive so neither CSV needs a second full copy.
+function* csvRecords(rows, header, columns = header) {
+  if (!header) return;
+  const indexes = columns.map(column => header.lastIndexOf(column));
+  for (const cells of rows) {
     if (cells.length === 1 && cells[0] === '') continue;
     const record = {};
-    for (let i = 0; i < header.length; i += 1) record[header[i]] = cells[i] ?? '';
-    records.push(record);
+    for (let i = 0; i < columns.length; i += 1) {
+      record[columns[i]] = cells[indexes[i]] ?? '';
+    }
+    yield record;
   }
-  return { header, records };
+}
+
+function projectedRecords(text, columns) {
+  const rows = csvRows(text);
+  return csvRecords(rows, rows.next().value, columns);
+}
+
+export function parseCsv(text) {
+  const rows = csvRows(text);
+  const header = rows.next().value;
+  return { header, records: Array.from(csvRecords(rows, header)) };
 }
 
 function truthy(value) {
@@ -104,14 +118,6 @@ function num(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function mapToObjects(records, columns) {
-  return records.map((r) => {
-    const out = {};
-    for (const c of columns) out[c] = r[c] ?? '';
-    return out;
-  });
-}
-
 /**
  * Parse raw CSV text → normalized fund records. Exported for tests so they can
  * build tiny in-memory fixtures without touching the real 38k-row dataset.
@@ -122,8 +128,8 @@ export function composeFundRecords(
   holdingsCsv = '',
   manifestJson = null,
 ) {
-  const fundsRaw = mapToObjects(parseCsv(fundsCsv).records, FUND_COLUMNS);
-  const navMetrics = mapToObjects(parseCsv(navCsv).records, NAV_METRIC_COLUMNS);
+  const fundsRaw = projectedRecords(fundsCsv, FUND_COLUMNS);
+  const navMetrics = projectedRecords(navCsv, NAV_METRIC_COLUMNS);
 
   const navByScheme = new Map();
   for (const row of navMetrics) {
@@ -227,7 +233,7 @@ export function composeFundRecords(
     connected: true,
     funds: activeFunds,
     stats: {
-      totalFundsInDataset: fundsRaw.length,
+      totalFundsInDataset: activeFunds.length + inactiveCount,
       inactiveExcluded: inactiveCount,
       activeFunds: activeFunds.length,
       fundsWithRiskometer: activeFunds.filter((f) => f.riskometerLevel !== null).length,

@@ -86,6 +86,19 @@ async function runFresh(profileInput) {
 
 // ─── fundData.js unit level ──────────────────────────────────────────────────
 describe('fund catalog loader (fundData.js)', () => {
+  it('projects reordered columns and counts inactive rows across quoted newlines', () => {
+    const catalog = composeFundRecords(
+      'is_active,scheme_code,fund_name,extra\r\nfalse,1,Old,x\r\n\r\ntrue,2,"New,\nFund",y',
+      'return_one_year,scheme_code,obs_count\n0.12,2,365'
+    );
+    assert.equal(catalog.stats.totalFundsInDataset, 2);
+    assert.equal(catalog.stats.inactiveExcluded, 1);
+    assert.equal(catalog.funds.length, 1);
+    assert.equal(catalog.funds[0].schemeName, 'New,\nFund');
+    assert.equal(catalog.funds[0].returnOneYear, 0.12);
+    assert.equal(catalog.funds[0].terRegular, null);
+  });
+
   it('parses RFC-4180 CSV with quotes, commas and CRLF/newline endings', () => {
     const { header, records } = parseCsv(
       'a,b\r\n"x,y",two\n"say ""hi""",,'
